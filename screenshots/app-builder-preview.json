@@ -1,0 +1,36 @@
+{
+  "url": "http://127.0.0.1:8080/",
+  "viewports": {
+    "desktop": {
+      "width": 1280,
+      "height": 800,
+      "status": 200,
+      "title": "行人复杂运动与环境感知建模软件",
+      "hasCanvas": true,
+      "bodyTextLen": 623,
+      "bodyTextHash": "1d7a5e249be90152735a72854a67149f35f4a47a1ccef3fb5e8ecebbbd7c922c",
+      "bodyTextPrefix": "空天信息创新研究院 · 东北大学 · 示意 V1.0 行人复杂运动与环境感知建模软件 PEM-DEMO-07 · 待命 接入四路",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview.png"
+    },
+    "mobile": {
+      "width": 390,
+      "height": 844,
+      "status": 200,
+      "title": "行人复杂运动与环境感知建模软件",
+      "hasCanvas": true,
+      "bodyTextLen": 623,
+      "bodyTextHash": "ab3b096762c806076340b5117bea7a9a4a3d4ca53c229e79250772ffdbd9458f",
+      "bodyTextPrefix": "空天信息创新研究院 · 东北大学 · 示意 V1.0 行人复杂运动与环境感知建模软件 PEM-DEMO-07 · 待命 接入四路",
+      "horizontalOverflow": false,
+      "consoleErrors": [],
+      "pageErrors": [],
+      "screenshot": "/workspace/screenshots/app-builder-preview-mobile.png"
+    }
+  },
+  "brandWarnings": [],
+  "authWarnings": [],
+  "verdictFile": "/workspace/screenshots/app-builder-preview.json"
+}
