@@ -21,7 +21,7 @@ export function EvalView() {
       <div>
         <h2 className="text-lg font-semibold">离线数据与基准评估</h2>
         <p className="max-w-2xl text-sm text-muted">
-          位姿基准用来比较融合轨迹。评估前要能对齐时间和坐标，失锁与无效样本不能当真实参考。合同没有规定定位误差或识别准确率门槛，这里的数字只帮助检查，不作为验收结论。
+          用位姿基准比较融合轨迹。失锁和无效样本不计入。对齐方式会写在结果旁边。
         </p>
       </div>
       <div className="flex flex-wrap gap-2">

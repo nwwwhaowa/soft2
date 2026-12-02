@@ -1,9 +1,9 @@
 import { i as __toESM, n as __exportAll } from "../_runtime.mjs";
 import { K as require_react, _ as createFileRoute, b as require_jsx_runtime, d as Scripts, f as HeadContent, g as lazyRouteComponent, h as Outlet, m as createRouter, v as createRootRoute, y as useRouter } from "../_libs/@tanstack/react-router+[...].mjs";
-import { t as TriangleAlert } from "../_libs/lucide-react.mjs";
+import { n as TriangleAlert } from "../_libs/lucide-react.mjs";
 import { a as union, i as string, n as number, r as object, t as literal } from "../_libs/zod.mjs";
-//#region node_modules/.nitro/vite/services/ssr/assets/router-bN5Ur-Q1.js
-var router_bN5Ur_Q1_exports = /* @__PURE__ */ __exportAll({ getRouter: () => getRouter });
+//#region node_modules/.nitro/vite/services/ssr/assets/router-7vIJJKMQ.js
+var router_7vIJJKMQ_exports = /* @__PURE__ */ __exportAll({ getRouter: () => getRouter });
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
 var FALLBACK_MESSAGE = "An unexpected error occurred. Try reloading the page.";
@@ -331,7 +331,7 @@ function PreviewHostBridge() {
 	}, [router]);
 	return null;
 }
-var styles_default = "/assets/styles-EEyswKFK.css";
+var styles_default = "/assets/styles-B73c1HqV.css";
 var APP_NAME = "行人复杂运动与环境感知建模软件";
 var Route$1 = createRootRoute({
 	head: () => ({
@@ -344,11 +344,11 @@ var Route$1 = createRootRoute({
 			{ title: APP_NAME },
 			{
 				name: "description",
-				content: "多传感器接入、运动与环境建模、轨迹显示、数据保存与位姿基准评估的操作示意台。"
+				content: "多传感器接入、运动与环境建模、轨迹显示、数据保存与位姿基准评估。"
 			},
 			{
 				name: "theme-color",
-				content: "#101614"
+				content: "#e4ebe6"
 			}
 		],
 		links: [
@@ -381,7 +381,7 @@ var Route$1 = createRootRoute({
 		] })]
 	})
 });
-var $$splitComponentImporter = () => import("./routes-DGcj19lw.mjs");
+var $$splitComponentImporter = () => import("./routes-BY8cO6v1.mjs");
 var rootRouteChildren = { IndexRoute: createFileRoute("/")({ component: lazyRouteComponent($$splitComponentImporter, "component") }).update({
 	id: "/",
 	path: "/",
@@ -396,4 +396,4 @@ function getRouter() {
 	});
 }
 //#endregion
-export { getRouter, router_bN5Ur_Q1_exports as t };
+export { getRouter, router_7vIJJKMQ_exports as t };

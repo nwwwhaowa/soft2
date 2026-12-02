@@ -29,8 +29,8 @@ export function Panel({
 }
 
 const intents = {
-  primary: "bg-primary text-bg hover:bg-primary/90",
-  accent: "bg-accent text-bg hover:bg-accent/90",
+  primary: "bg-primary text-on-primary hover:bg-primary/90",
+  accent: "bg-accent text-on-primary hover:bg-accent/90",
   line: "border border-line bg-surface-2 text-fg hover:border-primary/60",
   ghost: "bg-transparent text-fg hover:bg-surface-2",
   quiet: "bg-transparent text-muted hover:text-fg",

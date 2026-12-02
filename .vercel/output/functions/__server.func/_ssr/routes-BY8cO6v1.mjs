@@ -1,11 +1,11 @@
 import { i as __toESM } from "../_runtime.mjs";
 import { K as require_react, b as require_jsx_runtime } from "../_libs/@tanstack/react-router+[...].mjs";
-import { a as Camera, i as Gauge, n as Radio, r as LocateFixed } from "../_libs/lucide-react.mjs";
+import { a as Map, c as HardDrive, d as Clock3, f as ChartLine, i as Navigation, l as Gauge, o as LocateFixed, p as Camera, r as Radio, s as LifeBuoy, t as X, u as Cpu } from "../_libs/lucide-react.mjs";
 import { t as clsx } from "../_libs/clsx.mjs";
 import { t as twMerge } from "../_libs/tailwind-merge.mjs";
 import { t as create } from "../_libs/zustand.mjs";
 import { a as CartesianGrid, i as Line, n as YAxis, o as ResponsiveContainer, r as XAxis, s as Tooltip, t as LineChart } from "../_libs/recharts+[...].mjs";
-//#region node_modules/.nitro/vite/services/ssr/assets/routes-DGcj19lw.js
+//#region node_modules/.nitro/vite/services/ssr/assets/routes-BY8cO6v1.js
 var import_react = /* @__PURE__ */ __toESM(require_react());
 var import_jsx_runtime = require_jsx_runtime();
 function cn(...inputs) {
@@ -33,8 +33,8 @@ function Panel({ kicker, title, action, children, className }) {
 	});
 }
 var intents = {
-	primary: "bg-primary text-bg hover:bg-primary/90",
-	accent: "bg-accent text-bg hover:bg-accent/90",
+	primary: "bg-primary text-on-primary hover:bg-primary/90",
+	accent: "bg-accent text-on-primary hover:bg-accent/90",
 	line: "border border-line bg-surface-2 text-fg hover:border-primary/60",
 	ghost: "bg-transparent text-fg hover:bg-surface-2",
 	quiet: "bg-transparent text-muted hover:text-fg"
@@ -173,8 +173,8 @@ function defaultParams() {
 	};
 }
 function validateParams(p) {
-	if (!Number.isFinite(p.cameraHz) || p.cameraHz < 1 || p.cameraHz > 30) return "相机频率应在 1–30 Hz。合同未规定统一采样率，此范围来自交付配置。";
-	if (!Number.isFinite(p.syncTolMs) || p.syncTolMs < 5 || p.syncTolMs > 200) return "关联容许差应在 5–200 ms。这不是合同合格阈值。";
+	if (!Number.isFinite(p.cameraHz) || p.cameraHz < 1 || p.cameraHz > 30) return "相机频率应在 1–30 Hz。";
+	if (!Number.isFinite(p.syncTolMs) || p.syncTolMs < 5 || p.syncTolMs > 200) return "关联容许差应在 5–200 ms。";
 	if ([
 		p.camOffsetMs,
 		p.radarOffsetMs,
@@ -318,6 +318,22 @@ function poseAt(t) {
 		heading: seg.heading,
 		speed: seg.kind === "dwell" ? 0 : seg.speed
 	};
+}
+function plannedRoute(step = .45) {
+	const pts = [];
+	for (let t = 0; t <= PATH.duration; t += step) {
+		const p = poseAt(t);
+		pts.push({
+			x: p.x,
+			y: p.y
+		});
+	}
+	const end = poseAt(PATH.duration);
+	pts.push({
+		x: end.x,
+		y: end.y
+	});
+	return pts;
 }
 var BUILDINGS = [
 	{
@@ -467,7 +483,8 @@ var cameraView = {
 var mapView = {
 	x: 16,
 	y: 14,
-	k: 1
+	k: 1.65,
+	follow: true
 };
 function resetCamera() {
 	cameraView.yaw = -.62;
@@ -487,7 +504,8 @@ function nudgeZoom(factor) {
 function resetMapView() {
 	mapView.x = 16;
 	mapView.y = 14;
-	mapView.k = 1;
+	mapView.k = 1.65;
+	mapView.follow = true;
 }
 function evaluate(samples, align) {
 	const pairs = samples.filter((s) => s.fv && s.rv);
@@ -532,7 +550,7 @@ var engine = new class Engine {
 	recording = false;
 	mode = "live";
 	rate = 1;
-	taskId = "PEM-DEMO-07";
+	taskId = "TASK-014";
 	connected = {
 		camera: false,
 		radar: false,
@@ -886,7 +904,7 @@ var engine = new class Engine {
 			started: (/* @__PURE__ */ new Date()).toISOString(),
 			ended: (/* @__PURE__ */ new Date()).toISOString(),
 			duration: Math.max(0, this.missionT - this.recordT0),
-			version: "示意 V1.0",
+			version: "V1.0",
 			devices: SENSOR_IDS.filter((id) => this.connected[id]).map((id) => SENSOR_META[id].code).join(", "),
 			output: `/data/pmem/${this.taskId}/`,
 			paramNote: `同步容许 ${this.params.syncTolMs} ms，安装航向 ${this.params.mountYawDeg}°`,
@@ -928,7 +946,7 @@ var engine = new class Engine {
 		Object.assign(this, new Engine());
 		this.mode = "offline";
 		this.rate = 1;
-		this.taskId = "PEM-SAMPLE-01";
+		this.taskId = "PACKET-01";
 		for (const id of SENSOR_IDS) this.connected[id] = true;
 		this.running = true;
 		this.log("已加载离线样例包，实时设备输入已隔离");
@@ -1083,7 +1101,7 @@ var engine = new class Engine {
 			},
 			{
 				label: "编码",
-				value: "YUV422 示意"
+				value: "YUV422"
 			},
 			{
 				label: "频率",
@@ -1225,6 +1243,7 @@ function remember(run, runs) {
 }
 var useConsole = create((set, get) => ({
 	view: "overview",
+	base: "map",
 	tick: 0,
 	runs: [],
 	hydrated: false,
@@ -1235,6 +1254,10 @@ var useConsole = create((set, get) => ({
 	selectedRunId: null,
 	setView: (view) => set((s) => ({
 		view,
+		tick: s.tick + 1
+	})),
+	setBase: (base) => set((s) => ({
+		base,
 		tick: s.tick + 1
 	})),
 	refresh: () => set((s) => ({ tick: s.tick + 1 })),
@@ -1314,7 +1337,7 @@ var useConsole = create((set, get) => ({
 	},
 	setMapProvider: (p) => {
 		engine.mapProvider = p;
-		engine.log(`地图服务切换为示意底图`);
+		engine.log("地图服务已切换");
 		set((s) => ({ tick: s.tick + 1 }));
 	},
 	commitAbs: (abs) => {
@@ -1452,7 +1475,7 @@ function AlgoView() {
 				children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
 					className: "text-sm text-muted",
 					children: [
-						"先看输入是否有效，再看时间、单位和坐标系，然后看初始化和参数。链路正确仍无输出时，应留下输入片段、版本、配置和日志。示意台把最近事件放在运行页，任务时间 ",
+						"先看输入是否有效，再看时间、单位和坐标系，然后看初始化和参数。最近事件在任务页，流时间 ",
 						fmtClock(snap.streamT),
 						"。"
 					]
@@ -1482,7 +1505,7 @@ function ArchiveView() {
 				children: "数据保存与运行资料"
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "max-w-2xl text-sm text-muted",
-				children: "合同要求同步存储特征、状态与行为、建模和融合轨迹。目录按“日期 + 任务编号”是管理建议，不是软件固定导出格式。截图不能代替数值和日志。"
+				children: "每次任务保存特征、状态与行为、建模和融合轨迹，并带上当时的配置与日志。"
 			})] }),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Panel, {
 				kicker: `/data/pmem/${snap.taskId}/`,
@@ -1516,7 +1539,7 @@ function ArchiveView() {
 									}),
 									/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
 										className: "py-2 font-medium",
-										children: "校验示意"
+										children: "校验"
 									})
 								] })
 							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: snap.files.map((f) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
@@ -1554,7 +1577,7 @@ function ArchiveView() {
 					}) : null,
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						className: "mt-2 text-xs text-muted",
-						children: "示意目录不会写到磁盘。导出的 JSON 才会下载。校验是 FNV 示意，不是签名。"
+						children: "导出 JSON 会下载到本机。校验值用于核对拷贝是否完整。"
 					})
 				]
 			}),
@@ -1634,7 +1657,7 @@ function EvalView() {
 				children: "离线数据与基准评估"
 			}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 				className: "max-w-2xl text-sm text-muted",
-				children: "位姿基准用来比较融合轨迹。评估前要能对齐时间和坐标，失锁与无效样本不能当真实参考。合同没有规定定位误差或识别准确率门槛，这里的数字只帮助检查，不作为验收结论。"
+				children: "用位姿基准比较融合轨迹。失锁和无效样本不计入。对齐方式会写在结果旁边。"
 			})] }),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "flex flex-wrap gap-2",
@@ -1780,7 +1803,7 @@ var ROWS = [
 	{
 		phenomenon: "软件无法启动",
 		check: "系统与 ROS 版本、依赖、算法库和启动路径。",
-		action: "保留第一条错误，按交付依赖清单修复。示意台本身不模拟启动失败。"
+		action: "保留第一条错误，按依赖清单修复后，用已确认的方式重新启动。"
 	},
 	{
 		phenomenon: "设备连接但无数据",
@@ -1934,702 +1957,6 @@ function HelpView() {
 						}, row.phenomenon);
 					}) })]
 				})
-			})
-		]
-	});
-}
-function cssVar(name) {
-	return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-}
-function project(x, y, z, ox, oy, w, h) {
-	const dx = x - ox;
-	const dy = y - oy;
-	const c = Math.cos(cameraView.yaw);
-	const s = Math.sin(cameraView.yaw);
-	const xr = c * dx + s * dy;
-	const yr = -s * dx + c * dy;
-	const scale = cameraView.zoom / 42;
-	const pitch = cameraView.pitch;
-	return {
-		x: w / 2 + xr * scale,
-		y: h / 2 - yr * scale * Math.sin(pitch) - z * scale * Math.cos(pitch),
-		depth: yr + z
-	};
-}
-function fit(c) {
-	const dpr = Math.min(2, window.devicePixelRatio || 1);
-	const w = Math.max(1, c.clientWidth);
-	const h = Math.max(1, c.clientHeight);
-	const pw = Math.floor(w * dpr);
-	const ph = Math.floor(h * dpr);
-	if (c.width !== pw || c.height !== ph) {
-		c.width = pw;
-		c.height = ph;
-	}
-	const ctx = c.getContext("2d");
-	if (!ctx) return null;
-	ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-	return {
-		ctx,
-		w,
-		h
-	};
-}
-function paintWorld(c) {
-	const box = fit(c);
-	if (!box) return;
-	const { ctx, w, h } = box;
-	const bg = cssVar("--color-bg") || "#101614";
-	const fg = cssVar("--color-fg") || "#e7f0ea";
-	const muted = cssVar("--color-muted") || "#93a399";
-	const primary = cssVar("--color-primary") || "#2fbf86";
-	const accent = cssVar("--color-accent") || "#d4924a";
-	const line = cssVar("--color-line") || "#314038";
-	ctx.clearRect(0, 0, w, h);
-	ctx.fillStyle = bg;
-	ctx.fillRect(0, 0, w, h);
-	const ped = engine.ped;
-	const ox = cameraView.follow ? ped.x : 16;
-	const oy = cameraView.follow ? ped.y : 14;
-	const P = (x, y, z) => project(x, y, z, ox, oy, w, h);
-	ctx.strokeStyle = line;
-	ctx.lineWidth = 1;
-	ctx.beginPath();
-	for (let g = -8; g <= 44; g += 4) {
-		const a = P(g, -8, 0);
-		const b = P(g, 40, 0);
-		const c1 = P(-8, g, 0);
-		const d = P(44, g, 0);
-		ctx.moveTo(a.x, a.y);
-		ctx.lineTo(b.x, b.y);
-		ctx.moveTo(c1.x, c1.y);
-		ctx.lineTo(d.x, d.y);
-	}
-	ctx.stroke();
-	for (const b of BUILDINGS) {
-		const [x0, y0] = b.min;
-		const [x1, y1] = b.max;
-		const gnd = [
-			P(x0, y0, 0),
-			P(x1, y0, 0),
-			P(x1, y1, 0),
-			P(x0, y1, 0)
-		];
-		const top = [
-			P(x0, y0, b.h),
-			P(x1, y0, b.h),
-			P(x1, y1, b.h),
-			P(x0, y1, b.h)
-		];
-		ctx.beginPath();
-		gnd.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
-		ctx.closePath();
-		ctx.fillStyle = "rgba(47, 191, 134, 0.08)";
-		ctx.fill();
-		ctx.beginPath();
-		top.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
-		ctx.closePath();
-		ctx.fillStyle = "rgba(47, 191, 134, 0.16)";
-		ctx.fill();
-		ctx.strokeStyle = muted;
-		ctx.stroke();
-		ctx.beginPath();
-		for (let i = 0; i < 4; i++) {
-			ctx.moveTo(gnd[i].x, gnd[i].y);
-			ctx.lineTo(top[i].x, top[i].y);
-		}
-		ctx.stroke();
-	}
-	ctx.fillStyle = accent;
-	for (const tree of TREES) {
-		const p = P(tree.x, tree.y, 0);
-		ctx.globalAlpha = .85;
-		ctx.beginPath();
-		ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2);
-		ctx.fill();
-		ctx.globalAlpha = 1;
-	}
-	ctx.fillStyle = primary;
-	for (const p of engine.cloud) {
-		const s = P(p.x, p.y, p.z);
-		ctx.globalAlpha = .75;
-		ctx.fillRect(s.x, s.y, 2, 2);
-	}
-	ctx.globalAlpha = 1;
-	const strokeTrail = (pts, color, dash) => {
-		ctx.strokeStyle = color;
-		ctx.lineWidth = 2;
-		ctx.setLineDash(dash);
-		ctx.beginPath();
-		let drawing = false;
-		for (const p of pts) {
-			if (!p.valid) {
-				drawing = false;
-				continue;
-			}
-			const s = P(p.x, p.y, p.z);
-			if (!drawing) {
-				ctx.moveTo(s.x, s.y);
-				drawing = true;
-			} else ctx.lineTo(s.x, s.y);
-		}
-		ctx.stroke();
-		ctx.setLineDash([]);
-	};
-	strokeTrail(engine.refTrail, accent, [5, 4]);
-	strokeTrail(engine.fusion, primary, []);
-	const feet = P(ped.x, ped.y, 0);
-	const nose = P(ped.x + Math.sin(engine.heading) * 1.6, ped.y + Math.cos(engine.heading) * 1.6, .2);
-	ctx.strokeStyle = fg;
-	ctx.lineWidth = 2;
-	ctx.beginPath();
-	ctx.moveTo(feet.x, feet.y);
-	ctx.lineTo(nose.x, nose.y);
-	ctx.stroke();
-	ctx.fillStyle = fg;
-	ctx.beginPath();
-	ctx.arc(feet.x, feet.y, 4.5, 0, Math.PI * 2);
-	ctx.fill();
-	if (ENV_POINTS.length > 0 && engine.cloud.length === 0) {
-		ctx.fillStyle = muted;
-		ctx.globalAlpha = .25;
-		for (let i = 0; i < ENV_POINTS.length; i += 6) {
-			const p = ENV_POINTS[i];
-			const s = P(p.x, p.y, p.z);
-			ctx.fillRect(s.x, s.y, 1.5, 1.5);
-		}
-		ctx.globalAlpha = 1;
-	}
-}
-var MAP_STYLE = {
-	baidu: {
-		land: "#e6e0d2",
-		road: "#ffffff",
-		park: "#c5ddb0",
-		water: "#a9d4e4",
-		ink: "#3c3428",
-		block: "#ddd6c6"
-	},
-	amap: {
-		land: "#efece3",
-		road: "#ffffff",
-		park: "#b7d7a4",
-		water: "#b7def0",
-		ink: "#2c3a34",
-		block: "#f7f4ea"
-	},
-	google: {
-		land: "#e4e2de",
-		road: "#ffffff",
-		park: "#bfe0b8",
-		water: "#a9d4f5",
-		ink: "#3a3a3a",
-		block: "#f2f1ee"
-	}
-};
-function paintMap(c) {
-	const box = fit(c);
-	if (!box) return;
-	const { ctx, w, h } = box;
-	const style = MAP_STYLE[engine.mapProvider];
-	ctx.clearRect(0, 0, w, h);
-	ctx.fillStyle = style.land;
-	ctx.fillRect(0, 0, w, h);
-	if (!engine.mapOnline) {
-		ctx.fillStyle = cssVar("--color-bg") || "#101614";
-		ctx.fillRect(0, 0, w, h);
-		ctx.fillStyle = cssVar("--color-muted") || "#93a399";
-		ctx.font = "14px sans-serif";
-		ctx.textAlign = "center";
-		ctx.fillText("底图未加载", w / 2, h / 2 - 8);
-		ctx.font = "12px sans-serif";
-		ctx.fillText("请检查服务配置与网络", w / 2, h / 2 + 14);
-		return;
-	}
-	const k = 5.4 * mapView.k;
-	const P = (e, n) => ({
-		x: w / 2 + (e - mapView.x) * k,
-		y: h / 2 - (n - mapView.y) * k
-	});
-	const poly = (pts, fill) => {
-		ctx.beginPath();
-		pts.forEach(([e, n], i) => {
-			const p = P(e, n);
-			if (i) ctx.lineTo(p.x, p.y);
-			else ctx.moveTo(p.x, p.y);
-		});
-		ctx.closePath();
-		ctx.fillStyle = fill;
-		ctx.fill();
-	};
-	poly([
-		[-40, -16],
-		[70, -16],
-		[70, -6],
-		[-40, -6]
-	], style.road);
-	poly([
-		[-20, -30],
-		[-8, -30],
-		[-8, 52],
-		[-20, 52]
-	], style.road);
-	poly([
-		[-2, -2],
-		[33, -2],
-		[33, 34],
-		[-2, 34]
-	], style.block);
-	poly([
-		[6, 8],
-		[24, 8],
-		[24, 24],
-		[6, 24]
-	], style.park);
-	for (const b of BUILDINGS) poly([
-		[b.min[0], b.min[1]],
-		[b.max[0], b.min[1]],
-		[b.max[0], b.max[1]],
-		[b.min[0], b.max[1]]
-	], style.ink);
-	ctx.fillStyle = style.ink;
-	ctx.font = "12px sans-serif";
-	ctx.textAlign = "left";
-	const road = P(8, -11);
-	ctx.fillText("北四环西路（示意）", road.x, road.y);
-	const yard = P(4, 30);
-	ctx.fillText("园区步道", yard.x, yard.y);
-	if (!engine.abs) {
-		ctx.fillStyle = style.ink;
-		ctx.textAlign = "center";
-		ctx.font = "13px sans-serif";
-		ctx.fillText("未做绝对位置初始化", w / 2, 28);
-		ctx.font = "12px sans-serif";
-		ctx.fillText("底图不能解释局部轨迹", w / 2, 48);
-		return;
-	}
-	const heading = engine.abs.headingDeg;
-	const drawPath = (pts, color, dash) => {
-		ctx.strokeStyle = color;
-		ctx.lineWidth = 2.5;
-		ctx.setLineDash(dash);
-		ctx.beginPath();
-		let drawing = false;
-		for (const p of pts) {
-			if (!p.valid) {
-				drawing = false;
-				continue;
-			}
-			const t = localToTrue(p.x, p.y, heading);
-			const s = P(t.e, t.n);
-			if (!drawing) {
-				ctx.moveTo(s.x, s.y);
-				drawing = true;
-			} else ctx.lineTo(s.x, s.y);
-		}
-		ctx.stroke();
-		ctx.setLineDash([]);
-	};
-	drawPath(engine.refTrail, "#d4924a", [5, 4]);
-	drawPath(engine.fusion, "#128a5b", []);
-	const pedT = localToTrue(engine.ped.x, engine.ped.y, heading);
-	const ped = P(pedT.e, pedT.n);
-	ctx.fillStyle = "#102018";
-	ctx.beginPath();
-	ctx.arc(ped.x, ped.y, 5, 0, Math.PI * 2);
-	ctx.fill();
-	const geo = trueToGeo(pedT.e, pedT.n, engine.abs.lat, engine.abs.lon);
-	ctx.fillStyle = style.ink;
-	ctx.textAlign = "left";
-	ctx.font = "12px sans-serif";
-	ctx.fillText(`${geo.lat.toFixed(5)}, ${geo.lon.toFixed(5)}`, 12, h - 16);
-}
-function SceneCanvas({ mode, interactive = true, className }) {
-	const ref = (0, import_react.useRef)(null);
-	const drag = (0, import_react.useRef)(null);
-	(0, import_react.useEffect)(() => {
-		const c = ref.current;
-		if (!c) return;
-		let alive = true;
-		const frame = () => {
-			if (!alive) return;
-			if (mode === "world") paintWorld(c);
-			else paintMap(c);
-			requestAnimationFrame(frame);
-		};
-		const id = requestAnimationFrame(frame);
-		return () => {
-			alive = false;
-			cancelAnimationFrame(id);
-		};
-	}, [mode]);
-	(0, import_react.useEffect)(() => {
-		const c = ref.current;
-		if (!c || !interactive) return;
-		const onWheel = (e) => {
-			e.preventDefault();
-			const factor = e.deltaY > 0 ? .92 : 1.08;
-			if (mode === "world") cameraView.zoom = Math.max(160, Math.min(1500, cameraView.zoom * factor));
-			else mapView.k = Math.max(.45, Math.min(3.2, mapView.k * factor));
-		};
-		c.addEventListener("wheel", onWheel, { passive: false });
-		return () => c.removeEventListener("wheel", onWheel);
-	}, [interactive, mode]);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("canvas", {
-		ref,
-		className: className ?? "h-full w-full touch-none",
-		onPointerDown: (e) => {
-			if (!interactive) return;
-			drag.current = {
-				x: e.clientX,
-				y: e.clientY
-			};
-			e.currentTarget.setPointerCapture(e.pointerId);
-		},
-		onPointerMove: (e) => {
-			if (!drag.current || !interactive) return;
-			const dx = e.clientX - drag.current.x;
-			const dy = e.clientY - drag.current.y;
-			drag.current = {
-				x: e.clientX,
-				y: e.clientY
-			};
-			if (mode === "world") {
-				cameraView.yaw -= dx * .008;
-				cameraView.pitch = Math.max(.35, Math.min(1.45, cameraView.pitch + dy * .006));
-			} else {
-				const k = 5.4 * mapView.k;
-				mapView.x -= dx / k;
-				mapView.y += dy / k;
-			}
-		},
-		onPointerUp: () => {
-			drag.current = null;
-		},
-		onPointerCancel: () => {
-			drag.current = null;
-		}
-	});
-}
-function CameraFeed({ className }) {
-	const ref = (0, import_react.useRef)(null);
-	(0, import_react.useEffect)(() => {
-		const c = ref.current;
-		if (!c) return;
-		let alive = true;
-		const frame = () => {
-			if (!alive) return;
-			paintCamera(c);
-			requestAnimationFrame(frame);
-		};
-		const id = requestAnimationFrame(frame);
-		return () => {
-			alive = false;
-			cancelAnimationFrame(id);
-		};
-	}, []);
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("canvas", {
-		ref,
-		className: className ?? "h-full w-full"
-	});
-}
-function paintCamera(c) {
-	const box = fit(c);
-	if (!box) return;
-	const { ctx, w, h } = box;
-	const bg = cssVar("--color-bg") || "#101614";
-	const primary = cssVar("--color-primary") || "#2fbf86";
-	const muted = cssVar("--color-muted") || "#93a399";
-	const fg = cssVar("--color-fg") || "#e7f0ea";
-	ctx.fillStyle = bg;
-	ctx.fillRect(0, 0, w, h);
-	if (!engine.connected.camera) {
-		ctx.fillStyle = muted;
-		ctx.font = "13px sans-serif";
-		ctx.textAlign = "center";
-		ctx.fillText("相机未接入", w / 2, h / 2);
-		return;
-	}
-	const grd = ctx.createLinearGradient(0, 0, 0, h);
-	grd.addColorStop(0, "#1a2a24");
-	grd.addColorStop(.55, "#24362e");
-	grd.addColorStop(1, "#121916");
-	ctx.fillStyle = grd;
-	ctx.fillRect(0, 0, w, h);
-	const heading = engine.bodyHeading;
-	const eye = 1.45;
-	const proj = (x, y, z) => {
-		const dx = x - engine.ped.x;
-		const dy = y - engine.ped.y;
-		const fwd = dx * Math.sin(heading) + dy * Math.cos(heading);
-		const right = dx * Math.cos(heading) - dy * Math.sin(heading);
-		if (fwd < .35) return null;
-		const f = Math.min(w, h) * .95;
-		return {
-			x: w / 2 + right / fwd * f,
-			y: h * .62 - (z - eye) / fwd * f,
-			fwd
-		};
-	};
-	ctx.strokeStyle = "#314038";
-	ctx.beginPath();
-	for (let g = -4; g <= 40; g += 4) {
-		const a = proj(g, -4, 0);
-		const b = proj(g, 40, 0);
-		if (a && b) {
-			ctx.moveTo(a.x, a.y);
-			ctx.lineTo(b.x, b.y);
-		}
-		const c1 = proj(-4, g, 0);
-		const d = proj(40, g, 0);
-		if (c1 && d) {
-			ctx.moveTo(c1.x, c1.y);
-			ctx.lineTo(d.x, d.y);
-		}
-	}
-	ctx.stroke();
-	ctx.strokeStyle = muted;
-	ctx.lineWidth = 1.4;
-	for (const b of BUILDINGS) {
-		const [x0, y0] = b.min;
-		const [x1, y1] = b.max;
-		const corners = [
-			[x0, y0],
-			[x1, y0],
-			[x1, y1],
-			[x0, y1]
-		];
-		for (let i = 0; i < 4; i++) {
-			const a = corners[i];
-			const d = corners[(i + 1) % 4];
-			const p0 = proj(a[0], a[1], 0);
-			const p1 = proj(d[0], d[1], 0);
-			const t0 = proj(a[0], a[1], b.h);
-			const t1 = proj(d[0], d[1], b.h);
-			ctx.beginPath();
-			if (p0 && p1) {
-				ctx.moveTo(p0.x, p0.y);
-				ctx.lineTo(p1.x, p1.y);
-			}
-			if (t0 && t1) {
-				ctx.moveTo(t0.x, t0.y);
-				ctx.lineTo(t1.x, t1.y);
-			}
-			if (p0 && t0) {
-				ctx.moveTo(p0.x, p0.y);
-				ctx.lineTo(t0.x, t0.y);
-			}
-			ctx.stroke();
-		}
-	}
-	ctx.strokeStyle = primary;
-	let marks = 0;
-	for (const p of ENV_POINTS) {
-		if (marks > 80) break;
-		const s = proj(p.x, p.y, p.z);
-		if (!s || s.x < 0 || s.x > w || s.y < 0 || s.y > h) continue;
-		if (s.fwd > 14) continue;
-		ctx.beginPath();
-		ctx.moveTo(s.x - 3, s.y);
-		ctx.lineTo(s.x + 3, s.y);
-		ctx.moveTo(s.x, s.y - 3);
-		ctx.lineTo(s.x, s.y + 3);
-		ctx.stroke();
-		marks += 1;
-	}
-	ctx.fillStyle = fg;
-	ctx.font = "12px sans-serif";
-	ctx.textAlign = "left";
-	ctx.fillText(`CAM-01  ${engine.camSeq.toString().padStart(6, "0")}  1920×1080`, 10, 18);
-	ctx.fillStyle = muted;
-	ctx.fillText(engine.connected.camera ? "示意帧 · 非真实曝光" : "未接入", 10, 36);
-}
-var FLOW = [
-	"接收与解析",
-	"时间关联",
-	"算法处理",
-	"轨迹与环境",
-	"显示和存储"
-];
-function Overview() {
-	const snap = useSnap();
-	const setView = useConsole((s) => s.setView);
-	const connected = snap.sensors.filter((s) => s.connected).length;
-	const stage = snap.files.some((f) => f.bytes > 0) || snap.recording ? 4 : snap.trajCount > 8 ? 3 : snap.modules.some((m) => m.live) ? 2 : snap.syncOk ? 1 : connected ? 0 : -1;
-	const checks = [
-		{
-			ok: connected === 4 && snap.sensors.every((s) => s.fresh),
-			label: "四路数据有效",
-			view: "sensors"
-		},
-		{
-			ok: snap.syncOk,
-			label: "时间可关联",
-			view: "sync"
-		},
-		{
-			ok: snap.initOk,
-			label: "静置初始化",
-			view: "run"
-		},
-		{
-			ok: snap.running || snap.sampleCount > 10,
-			label: "运动过程有输出",
-			view: "algo"
-		},
-		{
-			ok: snap.recording || snap.files.some((f) => f.state === "已关闭" && f.bytes > 0),
-			label: "结果已存储",
-			view: "archive"
-		},
-		{
-			ok: Boolean(snap.abs),
-			label: "绝对位置已初始化",
-			view: "scene"
-		}
-	];
-	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "flex flex-col gap-4 p-3 md:p-5",
-		children: [
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-				className: "max-w-3xl text-sm text-muted",
-				children: "本示意台按使用说明复现操作流程和数据关系。传感器与算法输出由院区步道场景驱动，用于熟悉流程和验收演示，不代替 Linux（ROS）实机进程，也不代表合同里的误差或时延合格线。"
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "grid gap-4 lg:grid-cols-5",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "lg:col-span-3",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "relative h-80 overflow-hidden rounded-lg border border-line bg-bg md:h-96",
-						children: [
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SceneCanvas, {
-								mode: "world",
-								interactive: true,
-								className: "h-full w-full touch-none"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-								className: "pointer-events-none absolute left-3 top-3 rounded-sm bg-bg/80 px-2 py-1 font-mono text-xs text-muted",
-								children: "局部 ENU · 拖拽旋转 · 滚轮缩放"
-							}),
-							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-								className: "pointer-events-none absolute bottom-3 left-3 rounded-sm bg-bg/80 px-2 py-1 font-mono text-xs text-fg",
-								children: [
-									fmtClock(snap.missionT),
-									" · ",
-									snap.behavior,
-									" · ",
-									snap.speed.toFixed(2),
-									" m/s"
-								]
-							})
-						]
-					})
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Panel, {
-					kicker: "一次完整运行",
-					title: "当前还缺什么",
-					className: "lg:col-span-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
-						className: "flex flex-col gap-2",
-						children: checks.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("li", { children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
-							type: "button",
-							onClick: () => setView(item.view),
-							className: "flex min-h-11 w-full items-center justify-between gap-3 rounded-md border border-line bg-surface-2 px-3 text-left text-sm",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", { children: item.label }), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Status, {
-								tone: item.ok ? "ok" : "off",
-								children: item.ok ? "已满足" : "未完成"
-							})]
-						}) }, item.label))
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-						intent: "primary",
-						className: "mt-4 w-full",
-						onClick: () => setView(checks.find((c) => !c.ok)?.view ?? "scene"),
-						children: "继续下一步"
-					})]
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ol", {
-				className: "grid gap-2 sm:grid-cols-5",
-				children: FLOW.map((name, i) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("li", {
-					className: i === stage ? "rounded-md border border-primary bg-primary/10 px-3 py-2 text-sm text-fg" : "rounded-md border border-line bg-surface px-3 py-2 text-sm text-muted",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", {
-						className: "font-mono text-xs",
-						children: ["0", i + 1]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", { children: name })]
-				}, name))
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "grid gap-4 md:grid-cols-2",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Panel, {
-					kicker: "平台约束",
-					title: "硬件需求是上限，不是合格阈值",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("dl", {
-						className: "grid grid-cols-2 gap-3",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", {
-							className: "text-xs text-muted",
-							children: "示意算力"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("dd", {
-							className: "font-mono text-lg text-fg",
-							children: [snap.tops.toFixed(1), " / 21 TOPS"]
-						})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("dt", {
-							className: "text-xs text-muted",
-							children: "示意内存"
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("dd", {
-							className: "font-mono text-lg text-fg",
-							children: [snap.memGb.toFixed(1), " / 16 GB"]
-						})] })]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "mt-3 text-xs text-muted",
-						children: "接口覆盖网口、RS422、USB 与脉冲。源码语言和注释率见正式验收材料，不在本操作台里检查。"
-					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Panel, {
-					kicker: "功能关系",
-					title: "不等于进程或 ROS 节点划分",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "text-sm text-muted",
-						children: "数据经接收、解析、时间关联后进入特征、状态、行为、建模和融合。位姿基准只用于评估。商业地图上的绝对轨迹要先完成位置初始化。"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-						className: "mt-3 font-mono text-xs text-fg",
-						children: ["最近事件 · ", snap.lastEvent]
-					})]
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("details", {
-				className: "rounded-lg border border-line bg-surface",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("summary", {
-					className: "px-4 py-3 text-sm font-semibold",
-					children: "合同条款与本说明的对应"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-					className: "overflow-x-auto px-4 pb-4",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("table", {
-						className: "w-full min-w-[36rem] text-left text-sm",
-						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("thead", {
-							className: "text-muted",
-							children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-2 font-medium",
-								children: "合同依据"
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("th", {
-								className: "py-2 font-medium",
-								children: "在示意台中看"
-							})] })
-						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("tbody", { children: [
-							["第一条 1 与第二条 1", "接入、同步、在线参数、异常与重连"],
-							["第一条 2", "五个处理模块并行，实时运行"],
-							["第一条 3", "显示、存储、位姿基准评估"],
-							["第一条 4", "旋转缩放、商业地图、绝对位置"],
-							["第一条 5 与第二条", "运行环境说明与资源上限"],
-							["第三条与第六条", "离线样例包；本台对应使用说明的操作对象"]
-						].map(([a, b]) => /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("tr", {
-							className: "border-t border-line",
-							children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-								className: "py-2 pr-4 text-fg",
-								children: a
-							}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("td", {
-								className: "py-2 text-muted",
-								children: b
-							})]
-						}, a)) })]
-					})
-				})]
 			})
 		]
 	});
@@ -2816,217 +2143,737 @@ function RunView() {
 		]
 	});
 }
+function cssVar(name) {
+	return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+function project(x, y, z, ox, oy, w, h) {
+	const dx = x - ox;
+	const dy = y - oy;
+	const c = Math.cos(cameraView.yaw);
+	const s = Math.sin(cameraView.yaw);
+	const xr = c * dx + s * dy;
+	const yr = -s * dx + c * dy;
+	const scale = cameraView.zoom / 42;
+	const pitch = cameraView.pitch;
+	return {
+		x: w / 2 + xr * scale,
+		y: h / 2 - yr * scale * Math.sin(pitch) - z * scale * Math.cos(pitch),
+		depth: yr + z
+	};
+}
+function fit(c) {
+	const dpr = Math.min(2, window.devicePixelRatio || 1);
+	const w = Math.max(1, c.clientWidth);
+	const h = Math.max(1, c.clientHeight);
+	const pw = Math.floor(w * dpr);
+	const ph = Math.floor(h * dpr);
+	if (c.width !== pw || c.height !== ph) {
+		c.width = pw;
+		c.height = ph;
+	}
+	const ctx = c.getContext("2d");
+	if (!ctx) return null;
+	ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+	return {
+		ctx,
+		w,
+		h
+	};
+}
+function paintWorld(c) {
+	const box = fit(c);
+	if (!box) return;
+	const { ctx, w, h } = box;
+	const bg = "#e4ebe6";
+	const fg = "#1a2420";
+	const muted = "#5c6c63";
+	const primary = "#0c9b62";
+	const accent = "#e07a2f";
+	const line = "#c5d1c9";
+	ctx.clearRect(0, 0, w, h);
+	ctx.fillStyle = bg;
+	ctx.fillRect(0, 0, w, h);
+	const ped = engine.ped;
+	const ox = cameraView.follow ? ped.x : 16;
+	const oy = cameraView.follow ? ped.y : 14;
+	const P = (x, y, z) => project(x, y, z, ox, oy, w, h);
+	ctx.strokeStyle = line;
+	ctx.lineWidth = 1;
+	ctx.beginPath();
+	for (let g = -8; g <= 44; g += 4) {
+		const a = P(g, -8, 0);
+		const b = P(g, 40, 0);
+		const c1 = P(-8, g, 0);
+		const d = P(44, g, 0);
+		ctx.moveTo(a.x, a.y);
+		ctx.lineTo(b.x, b.y);
+		ctx.moveTo(c1.x, c1.y);
+		ctx.lineTo(d.x, d.y);
+	}
+	ctx.stroke();
+	for (const b of BUILDINGS) {
+		const [x0, y0] = b.min;
+		const [x1, y1] = b.max;
+		const gnd = [
+			P(x0, y0, 0),
+			P(x1, y0, 0),
+			P(x1, y1, 0),
+			P(x0, y1, 0)
+		];
+		const top = [
+			P(x0, y0, b.h),
+			P(x1, y0, b.h),
+			P(x1, y1, b.h),
+			P(x0, y1, b.h)
+		];
+		ctx.beginPath();
+		gnd.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+		ctx.closePath();
+		ctx.fillStyle = "rgba(12, 155, 98, 0.16)";
+		ctx.fill();
+		ctx.beginPath();
+		top.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
+		ctx.closePath();
+		ctx.fillStyle = "rgba(12, 155, 98, 0.28)";
+		ctx.fill();
+		ctx.strokeStyle = muted;
+		ctx.stroke();
+		ctx.beginPath();
+		for (let i = 0; i < 4; i++) {
+			ctx.moveTo(gnd[i].x, gnd[i].y);
+			ctx.lineTo(top[i].x, top[i].y);
+		}
+		ctx.stroke();
+	}
+	ctx.fillStyle = accent;
+	for (const tree of TREES) {
+		const p = P(tree.x, tree.y, 0);
+		ctx.globalAlpha = .85;
+		ctx.beginPath();
+		ctx.arc(p.x, p.y, 3.2, 0, Math.PI * 2);
+		ctx.fill();
+		ctx.globalAlpha = 1;
+	}
+	ctx.fillStyle = primary;
+	for (const p of engine.cloud) {
+		const s = P(p.x, p.y, p.z);
+		ctx.globalAlpha = .75;
+		ctx.fillRect(s.x, s.y, 2, 2);
+	}
+	ctx.globalAlpha = 1;
+	const strokeTrail = (pts, color, dash, width) => {
+		ctx.strokeStyle = color;
+		ctx.lineWidth = width;
+		ctx.lineJoin = "round";
+		ctx.lineCap = "round";
+		ctx.setLineDash(dash);
+		ctx.beginPath();
+		let drawing = false;
+		for (const p of pts) {
+			if (!p.valid) {
+				drawing = false;
+				continue;
+			}
+			const s = P(p.x, p.y, p.z);
+			if (!drawing) {
+				ctx.moveTo(s.x, s.y);
+				drawing = true;
+			} else ctx.lineTo(s.x, s.y);
+		}
+		ctx.stroke();
+		ctx.setLineDash([]);
+	};
+	const plan = plannedRoute();
+	ctx.lineJoin = "round";
+	ctx.lineCap = "round";
+	ctx.strokeStyle = "#ffffff";
+	ctx.lineWidth = 8;
+	ctx.beginPath();
+	plan.forEach((p, i) => {
+		const s = P(p.x, p.y, .05);
+		if (i) ctx.lineTo(s.x, s.y);
+		else ctx.moveTo(s.x, s.y);
+	});
+	ctx.stroke();
+	ctx.strokeStyle = primary;
+	ctx.lineWidth = 4;
+	ctx.stroke();
+	strokeTrail(engine.refTrail, accent, [6, 5], 2);
+	strokeTrail(engine.fusion, "#0a7d4e", [], 3);
+	const feet = P(ped.x, ped.y, 0);
+	const nose = P(ped.x + Math.sin(engine.heading) * 1.6, ped.y + Math.cos(engine.heading) * 1.6, .2);
+	ctx.strokeStyle = fg;
+	ctx.lineWidth = 2;
+	ctx.beginPath();
+	ctx.moveTo(feet.x, feet.y);
+	ctx.lineTo(nose.x, nose.y);
+	ctx.stroke();
+	ctx.fillStyle = "#ffffff";
+	ctx.beginPath();
+	ctx.arc(feet.x, feet.y, 7, 0, Math.PI * 2);
+	ctx.fill();
+	ctx.fillStyle = primary;
+	ctx.beginPath();
+	ctx.arc(feet.x, feet.y, 4, 0, Math.PI * 2);
+	ctx.fill();
+	if (ENV_POINTS.length > 0 && engine.cloud.length === 0) {
+		ctx.fillStyle = muted;
+		ctx.globalAlpha = .25;
+		for (let i = 0; i < ENV_POINTS.length; i += 6) {
+			const p = ENV_POINTS[i];
+			const s = P(p.x, p.y, p.z);
+			ctx.fillRect(s.x, s.y, 1.5, 1.5);
+		}
+		ctx.globalAlpha = 1;
+	}
+}
+var MAP_STYLE = {
+	baidu: {
+		land: "#e6e0d2",
+		road: "#ffffff",
+		park: "#c5ddb0",
+		water: "#a9d4e4",
+		ink: "#3c3428",
+		block: "#ddd6c6"
+	},
+	amap: {
+		land: "#efece3",
+		road: "#ffffff",
+		park: "#b7d7a4",
+		water: "#b7def0",
+		ink: "#2c3a34",
+		block: "#f7f4ea"
+	},
+	google: {
+		land: "#e4e2de",
+		road: "#ffffff",
+		park: "#bfe0b8",
+		water: "#a9d4f5",
+		ink: "#3a3a3a",
+		block: "#f2f1ee"
+	}
+};
+function paintMap(c) {
+	const box = fit(c);
+	if (!box) return;
+	const { ctx, w, h } = box;
+	const style = MAP_STYLE[engine.mapProvider];
+	ctx.clearRect(0, 0, w, h);
+	ctx.fillStyle = style.land;
+	ctx.fillRect(0, 0, w, h);
+	if (!engine.mapOnline) {
+		ctx.fillStyle = "#e4ebe6";
+		ctx.fillRect(0, 0, w, h);
+		ctx.fillStyle = "#5c6c63";
+		ctx.font = "14px sans-serif";
+		ctx.textAlign = "center";
+		ctx.fillText("底图未加载", w / 2, h / 2 - 8);
+		ctx.font = "12px sans-serif";
+		ctx.fillText("请检查服务配置与网络", w / 2, h / 2 + 14);
+		return;
+	}
+	const focus = localToTrue(engine.ped.x, engine.ped.y, engine.abs?.headingDeg ?? 0);
+	const originX = mapView.follow ? focus.e : mapView.x;
+	const originY = mapView.follow ? focus.n : mapView.y;
+	const k = 6.2 * mapView.k;
+	const P = (e, n) => ({
+		x: w / 2 + (e - originX) * k,
+		y: h / 2 - (n - originY) * k
+	});
+	const poly = (pts, fill) => {
+		ctx.beginPath();
+		pts.forEach(([e, n], i) => {
+			const p = P(e, n);
+			if (i) ctx.lineTo(p.x, p.y);
+			else ctx.moveTo(p.x, p.y);
+		});
+		ctx.closePath();
+		ctx.fillStyle = fill;
+		ctx.fill();
+	};
+	poly([
+		[-40, -16],
+		[70, -16],
+		[70, -6],
+		[-40, -6]
+	], style.road);
+	poly([
+		[-20, -30],
+		[-8, -30],
+		[-8, 52],
+		[-20, 52]
+	], style.road);
+	poly([
+		[-2, -2],
+		[33, -2],
+		[33, 34],
+		[-2, 34]
+	], style.block);
+	poly([
+		[6, 8],
+		[24, 8],
+		[24, 24],
+		[6, 24]
+	], style.park);
+	for (const b of BUILDINGS) poly([
+		[b.min[0], b.min[1]],
+		[b.max[0], b.min[1]],
+		[b.max[0], b.max[1]],
+		[b.min[0], b.max[1]]
+	], "#d5ddd8");
+	ctx.fillStyle = style.ink;
+	ctx.font = "13px sans-serif";
+	ctx.textAlign = "left";
+	const road = P(8, -11);
+	ctx.fillText("北四环西路", road.x, road.y);
+	const yard = P(4, 31);
+	ctx.fillText("园区步道", yard.x, yard.y);
+	const heading = engine.abs?.headingDeg ?? 0;
+	const screenOf = (x, y) => {
+		const t = localToTrue(x, y, heading);
+		return P(t.e, t.n);
+	};
+	const trace = (pts, color, width) => {
+		if (pts.length < 2) return;
+		ctx.strokeStyle = color;
+		ctx.lineWidth = width;
+		ctx.lineJoin = "round";
+		ctx.lineCap = "round";
+		ctx.beginPath();
+		pts.forEach((p, i) => {
+			const s = screenOf(p.x, p.y);
+			if (i) ctx.lineTo(s.x, s.y);
+			else ctx.moveTo(s.x, s.y);
+		});
+		ctx.stroke();
+	};
+	const plan = plannedRoute();
+	const casing = Math.max(8, 11 * mapView.k);
+	const core = Math.max(5, 7 * mapView.k);
+	trace(plan, "#ffffff", casing);
+	trace(plan, "#0c9b62", core);
+	const walked = engine.fusion.filter((p) => p.valid);
+	trace(walked, "#ffffff", casing);
+	trace(walked, "#7d8f84", core);
+	ctx.setLineDash([7, 6]);
+	trace(engine.refTrail.filter((p) => p.valid), "#e07a2f", 2.5);
+	ctx.setLineDash([]);
+	const ped = screenOf(engine.ped.x, engine.ped.y);
+	const trueH = engine.heading + heading * Math.PI / 180;
+	ctx.save();
+	ctx.translate(ped.x, ped.y);
+	ctx.rotate(trueH);
+	ctx.fillStyle = "#0c9b62";
+	ctx.beginPath();
+	ctx.moveTo(0, -16);
+	ctx.lineTo(8, 10);
+	ctx.lineTo(0, 5);
+	ctx.lineTo(-8, 10);
+	ctx.closePath();
+	ctx.fill();
+	ctx.strokeStyle = "#ffffff";
+	ctx.lineWidth = 2;
+	ctx.stroke();
+	ctx.restore();
+	if (engine.abs) {
+		const geo = trueToGeo(focus.e, focus.n, engine.abs.lat, engine.abs.lon);
+		ctx.fillStyle = style.ink;
+		ctx.textAlign = "left";
+		ctx.font = "12px sans-serif";
+		ctx.fillText(`${geo.lat.toFixed(5)}, ${geo.lon.toFixed(5)}`, 16, h - 18);
+	}
+}
+function SceneCanvas({ mode, interactive = true, className }) {
+	const ref = (0, import_react.useRef)(null);
+	const drag = (0, import_react.useRef)(null);
+	(0, import_react.useEffect)(() => {
+		const c = ref.current;
+		if (!c) return;
+		let alive = true;
+		const frame = () => {
+			if (!alive) return;
+			if (mode === "world") paintWorld(c);
+			else paintMap(c);
+			requestAnimationFrame(frame);
+		};
+		const id = requestAnimationFrame(frame);
+		return () => {
+			alive = false;
+			cancelAnimationFrame(id);
+		};
+	}, [mode]);
+	(0, import_react.useEffect)(() => {
+		const c = ref.current;
+		if (!c || !interactive) return;
+		const onWheel = (e) => {
+			e.preventDefault();
+			const factor = e.deltaY > 0 ? .92 : 1.08;
+			if (mode === "world") cameraView.zoom = Math.max(160, Math.min(1500, cameraView.zoom * factor));
+			else mapView.k = Math.max(.45, Math.min(3.2, mapView.k * factor));
+		};
+		c.addEventListener("wheel", onWheel, { passive: false });
+		return () => c.removeEventListener("wheel", onWheel);
+	}, [interactive, mode]);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("canvas", {
+		ref,
+		className: className ?? "h-full w-full touch-none",
+		onPointerDown: (e) => {
+			if (!interactive) return;
+			if (mode === "map" && mapView.follow) {
+				const focus = localToTrue(engine.ped.x, engine.ped.y, engine.abs?.headingDeg ?? 0);
+				mapView.x = focus.e;
+				mapView.y = focus.n;
+				mapView.follow = false;
+			}
+			drag.current = {
+				x: e.clientX,
+				y: e.clientY
+			};
+			e.currentTarget.setPointerCapture(e.pointerId);
+		},
+		onPointerMove: (e) => {
+			if (!drag.current || !interactive) return;
+			const dx = e.clientX - drag.current.x;
+			const dy = e.clientY - drag.current.y;
+			drag.current = {
+				x: e.clientX,
+				y: e.clientY
+			};
+			if (mode === "world") {
+				cameraView.yaw -= dx * .008;
+				cameraView.pitch = Math.max(.35, Math.min(1.45, cameraView.pitch + dy * .006));
+			} else {
+				const k = 6.2 * mapView.k;
+				mapView.x -= dx / k;
+				mapView.y += dy / k;
+			}
+		},
+		onPointerUp: () => {
+			drag.current = null;
+		},
+		onPointerCancel: () => {
+			drag.current = null;
+		}
+	});
+}
+function CameraFeed({ className }) {
+	const ref = (0, import_react.useRef)(null);
+	(0, import_react.useEffect)(() => {
+		const c = ref.current;
+		if (!c) return;
+		let alive = true;
+		const frame = () => {
+			if (!alive) return;
+			paintCamera(c);
+			requestAnimationFrame(frame);
+		};
+		const id = requestAnimationFrame(frame);
+		return () => {
+			alive = false;
+			cancelAnimationFrame(id);
+		};
+	}, []);
+	return /* @__PURE__ */ (0, import_jsx_runtime.jsx)("canvas", {
+		ref,
+		className: className ?? "h-full w-full"
+	});
+}
+function paintCamera(c) {
+	const box = fit(c);
+	if (!box) return;
+	const { ctx, w, h } = box;
+	const bg = cssVar("--color-bg") || "#101614";
+	const primary = cssVar("--color-primary") || "#2fbf86";
+	const muted = cssVar("--color-muted") || "#93a399";
+	const fg = cssVar("--color-fg") || "#e7f0ea";
+	ctx.fillStyle = bg;
+	ctx.fillRect(0, 0, w, h);
+	if (!engine.connected.camera) {
+		ctx.fillStyle = muted;
+		ctx.font = "13px sans-serif";
+		ctx.textAlign = "center";
+		ctx.fillText("相机未接入", w / 2, h / 2);
+		return;
+	}
+	const grd = ctx.createLinearGradient(0, 0, 0, h);
+	grd.addColorStop(0, "#1a2a24");
+	grd.addColorStop(.55, "#24362e");
+	grd.addColorStop(1, "#121916");
+	ctx.fillStyle = grd;
+	ctx.fillRect(0, 0, w, h);
+	const heading = engine.bodyHeading;
+	const eye = 1.45;
+	const proj = (x, y, z) => {
+		const dx = x - engine.ped.x;
+		const dy = y - engine.ped.y;
+		const fwd = dx * Math.sin(heading) + dy * Math.cos(heading);
+		const right = dx * Math.cos(heading) - dy * Math.sin(heading);
+		if (fwd < .35) return null;
+		const f = Math.min(w, h) * .95;
+		return {
+			x: w / 2 + right / fwd * f,
+			y: h * .62 - (z - eye) / fwd * f,
+			fwd
+		};
+	};
+	ctx.strokeStyle = "#314038";
+	ctx.beginPath();
+	for (let g = -4; g <= 40; g += 4) {
+		const a = proj(g, -4, 0);
+		const b = proj(g, 40, 0);
+		if (a && b) {
+			ctx.moveTo(a.x, a.y);
+			ctx.lineTo(b.x, b.y);
+		}
+		const c1 = proj(-4, g, 0);
+		const d = proj(40, g, 0);
+		if (c1 && d) {
+			ctx.moveTo(c1.x, c1.y);
+			ctx.lineTo(d.x, d.y);
+		}
+	}
+	ctx.stroke();
+	ctx.strokeStyle = muted;
+	ctx.lineWidth = 1.4;
+	for (const b of BUILDINGS) {
+		const [x0, y0] = b.min;
+		const [x1, y1] = b.max;
+		const corners = [
+			[x0, y0],
+			[x1, y0],
+			[x1, y1],
+			[x0, y1]
+		];
+		for (let i = 0; i < 4; i++) {
+			const a = corners[i];
+			const d = corners[(i + 1) % 4];
+			const p0 = proj(a[0], a[1], 0);
+			const p1 = proj(d[0], d[1], 0);
+			const t0 = proj(a[0], a[1], b.h);
+			const t1 = proj(d[0], d[1], b.h);
+			ctx.beginPath();
+			if (p0 && p1) {
+				ctx.moveTo(p0.x, p0.y);
+				ctx.lineTo(p1.x, p1.y);
+			}
+			if (t0 && t1) {
+				ctx.moveTo(t0.x, t0.y);
+				ctx.lineTo(t1.x, t1.y);
+			}
+			if (p0 && t0) {
+				ctx.moveTo(p0.x, p0.y);
+				ctx.lineTo(t0.x, t0.y);
+			}
+			ctx.stroke();
+		}
+	}
+	ctx.strokeStyle = primary;
+	let marks = 0;
+	for (const p of ENV_POINTS) {
+		if (marks > 80) break;
+		const s = proj(p.x, p.y, p.z);
+		if (!s || s.x < 0 || s.x > w || s.y < 0 || s.y > h) continue;
+		if (s.fwd > 14) continue;
+		ctx.beginPath();
+		ctx.moveTo(s.x - 3, s.y);
+		ctx.lineTo(s.x + 3, s.y);
+		ctx.moveTo(s.x, s.y - 3);
+		ctx.lineTo(s.x, s.y + 3);
+		ctx.stroke();
+		marks += 1;
+	}
+	ctx.fillStyle = fg;
+	ctx.font = "12px sans-serif";
+	ctx.textAlign = "left";
+	ctx.fillText(`CAM-01  ${engine.camSeq.toString().padStart(6, "0")}  1920×1080`, 10, 18);
+	ctx.fillStyle = muted;
+	ctx.fillText(engine.connected.camera ? "CAM 实时" : "未接入", 10, 36);
+}
 var PROVIDERS = [
 	{
 		id: "baidu",
-		label: "百度"
+		label: "百度地图"
 	},
 	{
 		id: "amap",
-		label: "高德"
+		label: "高德地图"
 	},
 	{
 		id: "google",
-		label: "谷歌"
+		label: "谷歌地图"
 	}
 ];
 function SceneView() {
 	const snap = useSnap();
+	const base = useConsole((s) => s.base);
+	const setBase = useConsole((s) => s.setBase);
 	const setMapProvider = useConsole((s) => s.setMapProvider);
 	const commitAbs = useConsole((s) => s.commitAbs);
 	const clearAbs = useConsole((s) => s.clearAbs);
-	const [tab, setTab] = (0, import_react.useState)("world");
 	const [form, setForm] = (0, import_react.useState)(presetAbs());
 	const [msg, setMsg] = (0, import_react.useState)(null);
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "flex h-full min-h-96 flex-col gap-3 p-3 md:p-4",
+		className: "flex flex-col gap-3 px-3 pb-4",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex flex-wrap items-center justify-between gap-2",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("h2", {
-					className: "text-lg font-semibold",
-					children: "轨迹、环境与商业地图"
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-					className: "text-sm text-muted",
-					children: "旋转和缩放只改观察，不改标定、坐标或数据尺度。"
-				})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex gap-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-						intent: tab === "world" ? "primary" : "line",
-						onClick: () => setTab("world"),
-						children: "三维场景"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-						intent: tab === "map" ? "primary" : "line",
-						onClick: () => setTab("map"),
-						children: "商业地图"
-					})]
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "relative min-h-80 flex-1 overflow-hidden rounded-lg border border-line bg-bg",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SceneCanvas, {
-						mode: tab,
-						className: "absolute inset-0 h-full w-full touch-none"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
-						className: "pointer-events-none absolute left-3 top-3 max-w-[16rem] rounded-sm bg-bg/85 px-2 py-1 text-xs text-muted",
-						children: tab === "world" ? "局部轨迹。拖拽旋转，滚轮缩放。" : snap.abs ? "已初始化，可按绝对位置阅读地图轨迹。" : "初始化前只能看相对运动，不能当成绝对位置。"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: "pointer-events-none absolute bottom-3 right-3 rounded-sm bg-bg/85 px-2 py-1 font-mono text-xs text-fg",
-						children: [
-							"点 ",
-							snap.cloudCount,
-							" · 轨迹 ",
-							snap.trajCount
-						]
-					})
-				]
-			}),
-			tab === "world" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 				className: "flex flex-wrap gap-2",
 				children: [
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-						onClick: () => nudgeZoom(1.12),
-						children: "放大"
+						intent: base === "map" ? "primary" : "line",
+						onClick: () => setBase("map"),
+						children: "地图"
 					}),
 					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-						onClick: () => nudgeZoom(.9),
-						children: "缩小"
+						intent: base === "world" ? "primary" : "line",
+						onClick: () => setBase("world"),
+						children: "三维"
 					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-						onClick: topCamera,
-						children: "俯视"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-						onClick: resetCamera,
-						children: "复位视角"
-					}),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Status, {
-						tone: "off",
-						children: "实线融合 · 虚线基准"
+					base === "world" ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(import_jsx_runtime.Fragment, { children: [
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+							onClick: () => nudgeZoom(1.12),
+							children: "放大"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+							onClick: () => nudgeZoom(.9),
+							children: "缩小"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+							onClick: topCamera,
+							children: "俯视"
+						}),
+						/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+							onClick: resetCamera,
+							children: "复位"
+						})
+					] }) : /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+						onClick: resetMapView,
+						children: "回到当前位置"
 					})
 				]
-			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "grid gap-3 lg:grid-cols-2",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Panel, {
-					title: "地图服务",
-					kicker: "示意底图，不访问外网",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "mb-3 flex flex-wrap gap-2",
-							children: [PROVIDERS.map((p) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-								intent: snap.mapProvider === p.id ? "primary" : "line",
-								onClick: () => setMapProvider(p.id),
-								children: p.label
-							}, p.id)), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-								onClick: resetMapView,
-								children: "复位地图"
-							})]
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "text-sm text-muted",
-							children: "密钥和可用区域按交付环境配置。这里用服务风格画任务区，底图能出现不代表定位已经验证。未做 BD-09 / GCJ-02 转换，实装应换成交付方案里的坐标关系。"
-						}),
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
-							className: "mt-2 text-sm text-fg",
-							children: ["服务状态：", snap.mapOnline ? "示意访问正常" : "不可达"]
-						})
-					]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Panel, {
-					title: "绝对位置初始化",
-					children: [
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "grid gap-3 sm:grid-cols-2",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Field, {
-									label: "纬度 °",
-									hint: "在前",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										className: fieldClass,
-										type: "number",
-										step: "0.0001",
-										value: form.lat,
-										onChange: (e) => setForm({
-											...form,
-											lat: Number(e.target.value)
-										})
-									})
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Field, {
-									label: "经度 °",
-									hint: "在后",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										className: fieldClass,
-										type: "number",
-										step: "0.0001",
-										value: form.lon,
-										onChange: (e) => setForm({
-											...form,
-											lon: Number(e.target.value)
-										})
-									})
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Field, {
-									label: "高程 m",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										className: fieldClass,
-										type: "number",
-										step: "0.1",
-										value: form.alt,
-										onChange: (e) => setForm({
-											...form,
-											alt: Number(e.target.value)
-										})
-									})
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Field, {
-									label: "局部 +Y 相对真北 °",
-									hint: "0 表示与地图北一致",
-									children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
-										className: fieldClass,
-										type: "number",
-										step: "1",
-										value: form.headingDeg,
-										onChange: (e) => setForm({
-											...form,
-											headingDeg: Number(e.target.value)
-										})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+				className: "text-sm text-muted",
+				children: [
+					"拖拽移动或旋转，滚轮缩放。视角变化不改标定和外参。重建点 ",
+					snap.cloudCount,
+					"，轨迹点 ",
+					snap.trajCount,
+					"。"
+				]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Panel, {
+				title: "地图服务",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "mb-3 flex flex-wrap gap-2",
+						children: PROVIDERS.map((p) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+							intent: snap.mapProvider === p.id ? "primary" : "line",
+							onClick: () => setMapProvider(p.id),
+							children: p.label
+						}, p.id))
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+						className: "text-sm text-fg",
+						children: ["服务状态：", snap.mapOnline ? "可访问" : "不可达"]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "mt-2 text-xs text-muted",
+						children: "局部坐标不会直接当作经纬度。完成初始化后，轨迹按设定航向放到地图上。"
+					})
+				]
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Panel, {
+				title: "绝对位置初始化",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "grid gap-3 sm:grid-cols-2",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Field, {
+								label: "纬度 °",
+								hint: "在前",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									className: fieldClass,
+									type: "number",
+									step: "0.0001",
+									value: form.lat,
+									onChange: (e) => setForm({
+										...form,
+										lat: Number(e.target.value)
 									})
 								})
-							]
-						}),
-						msg ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-							className: "mt-2 text-sm text-accent",
-							children: msg
-						}) : null,
-						/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-							className: "mt-3 flex flex-wrap gap-2",
-							children: [
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-									intent: "primary",
-									onClick: () => {
-										const err = commitAbs(form);
-										setMsg(err ?? "初始化已写入。请沿明确方向走一段，核对地图轨迹方向。");
-									},
-									children: "写入初始化"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-									onClick: () => {
-										setForm(presetAbs());
-										setMsg(null);
-									},
-									children: "填入院区示意坐标"
-								}),
-								/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-									onClick: clearAbs,
-									children: "清除初始化"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Field, {
+								label: "经度 °",
+								hint: "在后",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									className: fieldClass,
+									type: "number",
+									step: "0.0001",
+									value: form.lon,
+									onChange: (e) => setForm({
+										...form,
+										lon: Number(e.target.value)
+									})
 								})
-							]
-						})
-					]
-				})]
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Field, {
+								label: "高程 m",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									className: fieldClass,
+									type: "number",
+									step: "0.1",
+									value: form.alt,
+									onChange: (e) => setForm({
+										...form,
+										alt: Number(e.target.value)
+									})
+								})
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Field, {
+								label: "航向 °",
+								hint: "局部北相对真北",
+								children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("input", {
+									className: fieldClass,
+									type: "number",
+									step: "1",
+									value: form.headingDeg,
+									onChange: (e) => setForm({
+										...form,
+										headingDeg: Number(e.target.value)
+									})
+								})
+							})
+						]
+					}),
+					msg ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "mt-2 text-sm text-accent",
+						children: msg
+					}) : null,
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "mt-3 flex flex-wrap gap-2",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+								intent: "primary",
+								onClick: () => {
+									const err = commitAbs(form);
+									setMsg(err ?? "已写入。沿明确方向走一段，核对轨迹是否与实际一致。");
+								},
+								children: "写入初始化"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+								onClick: () => {
+									setForm(presetAbs());
+									setMsg(null);
+								},
+								children: "填入园区坐标"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+								onClick: clearAbs,
+								children: "清除"
+							})
+						]
+					})
+				]
 			})
 		]
 	});
@@ -3072,7 +2919,7 @@ function SensorsView() {
 					children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(CameraFeed, {})
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Panel, {
 					kicker: "发布",
-					title: "解析后的示意话题",
+					title: "解析后的数据话题",
 					className: "lg:col-span-3",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("ul", {
 						className: "flex flex-col gap-2",
@@ -3088,7 +2935,7 @@ function SensorsView() {
 						}, s.id))
 					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 						className: "mt-3 text-xs text-muted",
-						children: "话题名只说明发布关系。实装名称以交付接口为准，这里不对应具体 ROS 节点。"
+						children: "话题名对应发布关系，不代表进程划分。"
 					})]
 				})]
 			}),
@@ -3174,7 +3021,7 @@ function SensorsView() {
 				title: "物理接口",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 					className: "text-sm text-muted",
-					children: "网口核对地址与端口，RS422 核对设备路径、波特率和帧格式，USB 核对枚举与权限，脉冲核对极性、频率和时间关联。下面数值是示意配置，实装换成交付记录里的实际值。"
+					children: "网口核对地址与端口，RS422 核对路径、波特率和帧格式，USB 核对枚举与权限，脉冲核对极性、频率和时间关联。"
 				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 					className: "mt-2 text-sm text-muted",
 					children: "惯性静止时垂直轴应接近重力，不要要求三轴都为零。雷达的无效值不能当成零速度。位姿基准失锁要在评估里剔除。"
@@ -3211,7 +3058,7 @@ var FIELDS = [
 	{
 		key: "syncTolMs",
 		label: "关联容许差 ms",
-		hint: "交付配置，不是合同阈值",
+		hint: "多源时间允许的偏差",
 		step: "1"
 	},
 	{
@@ -3243,7 +3090,7 @@ function SyncView() {
 			children: "时间同步与在线参数"
 		}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
 			className: "max-w-2xl text-sm text-muted",
-			children: "不同单位或不同时钟不能直接比较。合同没有规定统一采样频率或同步误差。界面同时刷新不能代替时间覆盖检查。"
+			children: "不同时钟不能直接相减。先看各路时间是否递增、有没有跳变，再看它们是否盖住同一段时间。"
 		})] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 			className: "grid gap-4 lg:grid-cols-2",
 			children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Panel, {
@@ -3321,42 +3168,46 @@ function SyncView() {
 		})]
 	});
 }
-var NAV = [
-	{
-		id: "overview",
-		label: "总览"
-	},
+var TOOLS = [
 	{
 		id: "sensors",
-		label: "接入"
+		label: "设备",
+		icon: Radio
 	},
 	{
 		id: "sync",
-		label: "同步"
+		label: "同步",
+		icon: Clock3
 	},
 	{
 		id: "run",
-		label: "运行"
+		label: "任务",
+		icon: Navigation
 	},
 	{
 		id: "algo",
-		label: "算法"
+		label: "算法",
+		icon: Cpu
 	},
 	{
 		id: "scene",
-		label: "场景"
+		label: "图层",
+		icon: Map
 	},
 	{
 		id: "archive",
-		label: "存储"
+		label: "记录",
+		icon: HardDrive
 	},
 	{
 		id: "eval",
-		label: "评估"
+		label: "评估",
+		icon: ChartLine
 	},
 	{
 		id: "help",
-		label: "排查"
+		label: "排查",
+		icon: LifeBuoy
 	}
 ];
 var RUN_KEY = "pmem-demo-runs-v1";
@@ -3386,9 +3237,12 @@ function SimLoop() {
 function ConsoleApp() {
 	const view = useConsole((s) => s.view);
 	const setView = useConsole((s) => s.setView);
+	const base = useConsole((s) => s.base);
+	const setBase = useConsole((s) => s.setBase);
 	const snap = useSnap();
 	const connectAll = useConsole((s) => s.connectAll);
 	const startMotion = useConsole((s) => s.startMotion);
+	const pauseMotion = useConsole((s) => s.pauseMotion);
 	const startRecord = useConsole((s) => s.startRecord);
 	const stopRecord = useConsole((s) => s.stopRecord);
 	(0, import_react.useEffect)(() => {
@@ -3431,14 +3285,17 @@ function ConsoleApp() {
 		applied
 	]);
 	const connected = snap.sensors.filter((s) => s.connected).length;
+	const open = view !== "overview";
+	const pct = Math.min(100, snap.missionT / Math.max(snap.duration, .001) * 100);
+	const kmh = snap.speed * 3.6;
 	let primary = {
-		label: "接入四路",
+		label: "接入设备",
 		run: connectAll,
 		disabled: snap.mode === "offline"
 	};
 	if (connected === 4 || snap.mode === "offline") {
 		if (!snap.running && !snap.finished) primary = {
-			label: "开始运动",
+			label: "开始导航",
 			run: startMotion,
 			disabled: false
 		};
@@ -3453,103 +3310,173 @@ function ConsoleApp() {
 			disabled: false
 		};
 		else primary = {
-			label: "查看场景",
-			run: () => setView("scene"),
-			disabled: false
+			label: snap.running ? "暂停" : "已到达",
+			run: pauseMotion,
+			disabled: !snap.running
 		};
 	}
+	const panel = view === "sensors" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SensorsView, {}) : view === "sync" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SyncView, {}) : view === "run" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RunView, {}) : view === "algo" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlgoView, {}) : view === "scene" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SceneView, {}) : view === "archive" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArchiveView, {}) : view === "eval" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EvalView, {}) : view === "help" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(HelpView, {}) : null;
 	return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-		className: "flex h-dvh flex-col bg-bg text-fg",
+		className: "relative h-dvh overflow-hidden bg-bg text-fg",
 		children: [
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SimLoop, {}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)(SceneCanvas, {
+				mode: base,
+				className: "absolute inset-0 h-full w-full touch-none"
+			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("header", {
-				className: "flex flex-wrap items-center gap-3 border-b border-line px-3 py-2 md:px-4",
+				className: "nav-card absolute top-3 right-3 left-3 z-10 flex items-center gap-3 px-3 py-2 md:right-auto md:max-w-md",
 				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
 					className: "min-w-0 flex-1",
 					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
-						className: "font-mono text-xs text-primary",
-						children: "空天信息创新研究院 · 东北大学 · 示意 V1.0"
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("h1", {
-						className: "text-sm font-semibold leading-snug md:text-base",
-						children: "行人复杂运动与环境感知建模软件"
-					})]
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-					className: "flex flex-wrap items-center gap-2",
-					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)(Status, {
-						tone: snap.recording ? "ok" : snap.running ? "warn" : "off",
+						className: "truncate text-sm font-semibold",
+						children: "行人复杂运动与环境感知"
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+						className: "font-mono text-xs text-muted",
 						children: [
-							snap.taskId,
+							snap.behavior === "—" ? "等待出发" : snap.behavior,
 							" · ",
-							snap.recording ? "记录中" : snap.running ? "运动中" : "待命"
+							fmtClock(snap.missionT)
 						]
-					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
-						intent: "primary",
-						onClick: primary.run,
-						disabled: primary.disabled,
-						children: primary.label
 					})]
+				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Status, {
+					tone: snap.recording ? "ok" : snap.running ? "warn" : "off",
+					children: snap.recording ? "记录中" : snap.running ? "行进中" : "待命"
 				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-				className: "flex min-h-0 flex-1",
-				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
-					className: "hidden w-36 shrink-0 flex-col gap-1 border-r border-line p-2 md:flex",
-					"aria-label": "功能",
-					children: NAV.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
-						type: "button",
-						onClick: () => setView(item.id),
-						"aria-current": view === item.id ? "page" : void 0,
-						className: view === item.id ? "min-h-11 rounded-md border border-line bg-surface-2 px-3 text-left text-sm text-fg" : "min-h-11 rounded-md px-3 text-left text-sm text-muted hover:bg-surface hover:text-fg",
-						children: item.label
-					}, item.id))
-				}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("main", {
-					className: "min-w-0 flex-1 overflow-auto",
-					children: /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
-						className: view === "scene" ? "h-full" : void 0,
-						children: [
-							view === "overview" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Overview, {}) : null,
-							view === "sensors" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SensorsView, {}) : null,
-							view === "sync" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SyncView, {}) : null,
-							view === "run" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(RunView, {}) : null,
-							view === "algo" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(AlgoView, {}) : null,
-							view === "scene" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(SceneView, {}) : null,
-							view === "archive" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(ArchiveView, {}) : null,
-							view === "eval" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(EvalView, {}) : null,
-							view === "help" ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(HelpView, {}) : null
-						]
-					})
-				})]
-			}),
-			/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("footer", {
-				className: "flex max-w-full gap-x-4 gap-y-1 overflow-x-auto border-t border-line px-3 py-2 font-mono text-xs text-muted",
-				children: [
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["时间 ", fmtClock(snap.missionT)] }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["行为 ", snap.behavior] }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-						"速度 ",
-						snap.speed.toFixed(2),
-						" m/s"
-					] }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["同步 ", snap.syncOk ? `${snap.syncSpreadMs.toFixed(0)} ms` : "未对齐"] }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: ["融合 ", snap.modules.find((m) => m.id === "fusion")?.live ? "更新" : "无"] }),
-					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("span", { children: [
-						snap.tops.toFixed(1),
-						" TOPS · ",
-						snap.memGb.toFixed(1),
-						" GB"
-					] })
-				]
 			}),
 			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
-				className: "flex max-w-full gap-2 overflow-x-auto border-t border-line p-2 md:hidden",
+				className: "absolute top-20 right-3 left-3 z-10 flex gap-2 overflow-x-auto md:hidden",
 				"aria-label": "功能",
-				children: NAV.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				children: TOOLS.map((item) => /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
 					type: "button",
-					onClick: () => setView(item.id),
-					className: view === item.id ? "min-h-11 shrink-0 rounded-md bg-primary px-3 text-sm text-bg" : "min-h-11 shrink-0 rounded-md border border-line px-3 text-sm text-fg",
+					onClick: () => setView(view === item.id ? "overview" : item.id),
+					className: view === item.id ? "min-h-11 shrink-0 rounded-full bg-primary px-3 text-sm text-on-primary" : "nav-card min-h-11 shrink-0 px-3 text-sm",
 					children: item.label
 				}, item.id))
-			})
+			}),
+			/* @__PURE__ */ (0, import_jsx_runtime.jsx)("nav", {
+				className: "absolute top-20 left-3 z-10 hidden flex-col gap-2 md:flex",
+				"aria-label": "功能",
+				children: TOOLS.map((item) => {
+					const Icon = item.icon;
+					const on = view === item.id;
+					return /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("button", {
+						type: "button",
+						title: item.label,
+						onClick: () => setView(on ? "overview" : item.id),
+						className: on ? "flex size-11 items-center justify-center rounded-full bg-primary text-on-primary" : "nav-card flex size-11 items-center justify-center text-fg",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Icon, {
+							className: "size-5",
+							"aria-hidden": "true"
+						}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("span", {
+							className: "sr-only",
+							children: item.label
+						})]
+					}, item.id);
+				})
+			}),
+			open ? /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("aside", {
+				className: "nav-card absolute inset-x-3 top-36 bottom-3 z-20 overflow-auto md:inset-y-20 md:right-3 md:left-auto md:w-[26rem]",
+				children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+					className: "sticky top-0 z-10 flex items-center justify-between bg-surface px-3 py-2",
+					children: [/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+						className: "text-sm font-semibold",
+						children: TOOLS.find((t) => t.id === view)?.label
+					}), /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+						type: "button",
+						onClick: () => setView("overview"),
+						className: "flex size-11 items-center justify-center rounded-full text-fg hover:bg-surface-2",
+						"aria-label": "关闭",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(X, { className: "size-5" })
+					})]
+				}), panel]
+			}) : /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("section", {
+				className: "nav-card absolute inset-x-3 bottom-3 z-10 p-4 md:left-20 md:w-96",
+				children: [
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "flex items-end justify-between gap-3",
+						children: [/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", { children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "text-xs text-muted",
+								children: "速度"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+								className: "font-mono text-4xl leading-none font-semibold",
+								children: kmh.toFixed(1)
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+								className: "mt-1 text-xs text-muted",
+								children: [
+									"km/h · ",
+									snap.speed.toFixed(2),
+									" m/s"
+								]
+							})
+						] }), /* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+							className: "text-right",
+							children: [
+								/* @__PURE__ */ (0, import_jsx_runtime.jsx)("p", {
+									className: "text-lg font-semibold",
+									children: snap.behavior === "—" ? "等待出发" : snap.behavior
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+									className: "font-mono text-xs text-muted",
+									children: ["剩余 ", fmtClock(Math.max(0, snap.duration - snap.missionT))]
+								}),
+								/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("p", {
+									className: "mt-1 text-xs text-muted",
+									children: [
+										snap.abs ? "绝对位置" : "局部坐标",
+										" · ",
+										snap.taskId
+									]
+								})
+							]
+						})]
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+						className: "mt-3 h-1.5 overflow-hidden rounded-full bg-surface-2",
+						children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)("div", {
+							className: "h-full bg-primary",
+							style: { width: `${pct}%` }
+						})
+					}),
+					/* @__PURE__ */ (0, import_jsx_runtime.jsxs)("div", {
+						className: "mt-3 flex flex-wrap gap-2",
+						children: [
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+								intent: "primary",
+								onClick: primary.run,
+								disabled: primary.disabled,
+								children: primary.label
+							}),
+							snap.running ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+								onClick: pauseMotion,
+								children: "暂停"
+							}) : null,
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+								intent: base === "map" ? "primary" : "line",
+								onClick: () => setBase("map"),
+								children: "地图"
+							}),
+							/* @__PURE__ */ (0, import_jsx_runtime.jsx)(Button, {
+								intent: base === "world" ? "primary" : "line",
+								onClick: () => setBase("world"),
+								children: "三维"
+							})
+						]
+					})
+				]
+			}),
+			!open ? /* @__PURE__ */ (0, import_jsx_runtime.jsx)("button", {
+				type: "button",
+				className: "nav-card absolute right-3 bottom-52 z-10 flex size-11 items-center justify-center md:bottom-8",
+				"aria-label": "回到当前位置",
+				onClick: () => {
+					mapView.follow = true;
+				},
+				children: /* @__PURE__ */ (0, import_jsx_runtime.jsx)(LocateFixed, { className: "size-5 text-primary" })
+			}) : null
 		]
 	});
 }

@@ -6,7 +6,7 @@ const ROWS: { phenomenon: string; check: string; action: string; fault?: FaultKe
   {
     phenomenon: "软件无法启动",
     check: "系统与 ROS 版本、依赖、算法库和启动路径。",
-    action: "保留第一条错误，按交付依赖清单修复。示意台本身不模拟启动失败。",
+    action: "保留第一条错误，按依赖清单修复后，用已确认的方式重新启动。",
   },
   {
     phenomenon: "设备连接但无数据",

@@ -25,6 +25,7 @@ export type ViewId =
 
 interface ConsoleState {
   view: ViewId;
+  base: "map" | "world";
   tick: number;
   runs: StoredRun[];
   hydrated: boolean;
@@ -34,6 +35,7 @@ interface ConsoleState {
   align: boolean;
   selectedRunId: string | null;
   setView: (view: ViewId) => void;
+  setBase: (base: "map" | "world") => void;
   refresh: () => void;
   connect: (id: SensorId) => void;
   disconnect: (id: SensorId) => void;
@@ -68,6 +70,7 @@ function remember(run: StoredRun | null, runs: StoredRun[]) {
 
 export const useConsole = create<ConsoleState>((set, get) => ({
   view: "overview",
+  base: "map",
   tick: 0,
   runs: [],
   hydrated: false,
@@ -77,6 +80,7 @@ export const useConsole = create<ConsoleState>((set, get) => ({
   align: false,
   selectedRunId: null,
   setView: (view) => set((s) => ({ view, tick: s.tick + 1 })),
+  setBase: (base) => set((s) => ({ base, tick: s.tick + 1 })),
   refresh: () => set((s) => ({ tick: s.tick + 1 })),
   connect: (id) => {
     engine.connect(id);
@@ -151,7 +155,7 @@ export const useConsole = create<ConsoleState>((set, get) => ({
   },
   setMapProvider: (p) => {
     engine.mapProvider = p;
-    engine.log(`地图服务切换为示意底图`);
+    engine.log("地图服务已切换");
     set((s) => ({ tick: s.tick + 1 }));
   },
   commitAbs: (abs) => {

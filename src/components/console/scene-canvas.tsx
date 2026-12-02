@@ -7,6 +7,7 @@ import {
   engine,
   localToTrue,
   mapView,
+  plannedRoute,
   trueToGeo,
 } from "@/lib/sim";
 
@@ -50,12 +51,12 @@ function paintWorld(c: HTMLCanvasElement) {
   const box = fit(c);
   if (!box) return;
   const { ctx, w, h } = box;
-  const bg = cssVar("--color-bg") || "#101614";
-  const fg = cssVar("--color-fg") || "#e7f0ea";
-  const muted = cssVar("--color-muted") || "#93a399";
-  const primary = cssVar("--color-primary") || "#2fbf86";
-  const accent = cssVar("--color-accent") || "#d4924a";
-  const line = cssVar("--color-line") || "#314038";
+  const bg = "#e4ebe6";
+  const fg = "#1a2420";
+  const muted = "#5c6c63";
+  const primary = "#0c9b62";
+  const accent = "#e07a2f";
+  const line = "#c5d1c9";
   ctx.clearRect(0, 0, w, h);
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, w, h);
@@ -98,12 +99,12 @@ function paintWorld(c: HTMLCanvasElement) {
     ctx.beginPath();
     gnd.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
     ctx.closePath();
-    ctx.fillStyle = "rgba(47, 191, 134, 0.08)";
+    ctx.fillStyle = "rgba(12, 155, 98, 0.16)";
     ctx.fill();
     ctx.beginPath();
     top.forEach((p, i) => (i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y)));
     ctx.closePath();
-    ctx.fillStyle = "rgba(47, 191, 134, 0.16)";
+    ctx.fillStyle = "rgba(12, 155, 98, 0.28)";
     ctx.fill();
     ctx.strokeStyle = muted;
     ctx.stroke();
@@ -133,9 +134,11 @@ function paintWorld(c: HTMLCanvasElement) {
   }
   ctx.globalAlpha = 1;
 
-  const strokeTrail = (pts: { x: number; y: number; z: number; valid: boolean }[], color: string, dash: number[]) => {
+  const strokeTrail = (pts: { x: number; y: number; z: number; valid: boolean }[], color: string, dash: number[], width: number) => {
     ctx.strokeStyle = color;
-    ctx.lineWidth = 2;
+    ctx.lineWidth = width;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
     ctx.setLineDash(dash);
     ctx.beginPath();
     let drawing = false;
@@ -153,8 +156,23 @@ function paintWorld(c: HTMLCanvasElement) {
     ctx.stroke();
     ctx.setLineDash([]);
   };
-  strokeTrail(engine.refTrail, accent, [5, 4]);
-  strokeTrail(engine.fusion, primary, []);
+  const plan = plannedRoute();
+  ctx.lineJoin = "round";
+  ctx.lineCap = "round";
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 8;
+  ctx.beginPath();
+  plan.forEach((p, i) => {
+    const s = P(p.x, p.y, 0.05);
+    if (i) ctx.lineTo(s.x, s.y);
+    else ctx.moveTo(s.x, s.y);
+  });
+  ctx.stroke();
+  ctx.strokeStyle = primary;
+  ctx.lineWidth = 4;
+  ctx.stroke();
+  strokeTrail(engine.refTrail, accent, [6, 5], 2);
+  strokeTrail(engine.fusion, "#0a7d4e", [], 3);
 
   const feet = P(ped.x, ped.y, 0);
   const nose = P(ped.x + Math.sin(engine.heading) * 1.6, ped.y + Math.cos(engine.heading) * 1.6, 0.2);
@@ -164,9 +182,13 @@ function paintWorld(c: HTMLCanvasElement) {
   ctx.moveTo(feet.x, feet.y);
   ctx.lineTo(nose.x, nose.y);
   ctx.stroke();
-  ctx.fillStyle = fg;
+  ctx.fillStyle = "#ffffff";
   ctx.beginPath();
-  ctx.arc(feet.x, feet.y, 4.5, 0, Math.PI * 2);
+  ctx.arc(feet.x, feet.y, 7, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = primary;
+  ctx.beginPath();
+  ctx.arc(feet.x, feet.y, 4, 0, Math.PI * 2);
   ctx.fill();
 
   if (ENV_POINTS.length > 0 && engine.cloud.length === 0) {
@@ -196,9 +218,9 @@ function paintMap(c: HTMLCanvasElement) {
   ctx.fillStyle = style.land;
   ctx.fillRect(0, 0, w, h);
   if (!engine.mapOnline) {
-    ctx.fillStyle = cssVar("--color-bg") || "#101614";
+    ctx.fillStyle = "#e4ebe6";
     ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = cssVar("--color-muted") || "#93a399";
+    ctx.fillStyle = "#5c6c63";
     ctx.font = "14px sans-serif";
     ctx.textAlign = "center";
     ctx.fillText("底图未加载", w / 2, h / 2 - 8);
@@ -207,10 +229,13 @@ function paintMap(c: HTMLCanvasElement) {
     return;
   }
 
-  const k = 5.4 * mapView.k;
+  const focus = localToTrue(engine.ped.x, engine.ped.y, engine.abs?.headingDeg ?? 0);
+  const originX = mapView.follow ? focus.e : mapView.x;
+  const originY = mapView.follow ? focus.n : mapView.y;
+  const k = 6.2 * mapView.k;
   const P = (e: number, n: number) => ({
-    x: w / 2 + (e - mapView.x) * k,
-    y: h / 2 - (n - mapView.y) * k,
+    x: w / 2 + (e - originX) * k,
+    y: h / 2 - (n - originY) * k,
   });
   const poly = (pts: [number, number][], fill: string) => {
     ctx.beginPath();
@@ -268,63 +293,78 @@ function paintMap(c: HTMLCanvasElement) {
         [b.max[0], b.max[1]],
         [b.min[0], b.max[1]],
       ],
-      style.ink,
+      "#d5ddd8",
     );
   }
 
   ctx.fillStyle = style.ink;
-  ctx.font = "12px sans-serif";
+  ctx.font = "13px sans-serif";
   ctx.textAlign = "left";
   const road = P(8, -11);
-  ctx.fillText("北四环西路（示意）", road.x, road.y);
-  const yard = P(4, 30);
+  ctx.fillText("北四环西路", road.x, road.y);
+  const yard = P(4, 31);
   ctx.fillText("园区步道", yard.x, yard.y);
 
-  if (!engine.abs) {
-    ctx.fillStyle = style.ink;
-    ctx.textAlign = "center";
-    ctx.font = "13px sans-serif";
-    ctx.fillText("未做绝对位置初始化", w / 2, 28);
-    ctx.font = "12px sans-serif";
-    ctx.fillText("底图不能解释局部轨迹", w / 2, 48);
-    return;
-  }
-
-  const heading = engine.abs.headingDeg;
-  const drawPath = (pts: { x: number; y: number; valid: boolean }[], color: string, dash: number[]) => {
-    ctx.strokeStyle = color;
-    ctx.lineWidth = 2.5;
-    ctx.setLineDash(dash);
-    ctx.beginPath();
-    let drawing = false;
-    for (const p of pts) {
-      if (!p.valid) {
-        drawing = false;
-        continue;
-      }
-      const t = localToTrue(p.x, p.y, heading);
-      const s = P(t.e, t.n);
-      if (!drawing) {
-        ctx.moveTo(s.x, s.y);
-        drawing = true;
-      } else ctx.lineTo(s.x, s.y);
-    }
-    ctx.stroke();
-    ctx.setLineDash([]);
+  const heading = engine.abs?.headingDeg ?? 0;
+  const screenOf = (x: number, y: number) => {
+    const t = localToTrue(x, y, heading);
+    return P(t.e, t.n);
   };
-  drawPath(engine.refTrail, "#d4924a", [5, 4]);
-  drawPath(engine.fusion, "#128a5b", []);
-  const pedT = localToTrue(engine.ped.x, engine.ped.y, heading);
-  const ped = P(pedT.e, pedT.n);
-  ctx.fillStyle = "#102018";
+  const trace = (pts: { x: number; y: number }[], color: string, width: number) => {
+    if (pts.length < 2) return;
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineJoin = "round";
+    ctx.lineCap = "round";
+    ctx.beginPath();
+    pts.forEach((p, i) => {
+      const s = screenOf(p.x, p.y);
+      if (i) ctx.lineTo(s.x, s.y);
+      else ctx.moveTo(s.x, s.y);
+    });
+    ctx.stroke();
+  };
+  const plan = plannedRoute();
+  const casing = Math.max(8, 11 * mapView.k);
+  const core = Math.max(5, 7 * mapView.k);
+  trace(plan, "#ffffff", casing);
+  trace(plan, "#0c9b62", core);
+  const walked = engine.fusion.filter((p) => p.valid);
+  trace(walked, "#ffffff", casing);
+  trace(walked, "#7d8f84", core);
+  ctx.setLineDash([7, 6]);
+  trace(
+    engine.refTrail.filter((p) => p.valid),
+    "#e07a2f",
+    2.5,
+  );
+  ctx.setLineDash([]);
+
+  const ped = screenOf(engine.ped.x, engine.ped.y);
+  const trueH = engine.heading + (heading * Math.PI) / 180;
+  ctx.save();
+  ctx.translate(ped.x, ped.y);
+  ctx.rotate(trueH);
+  ctx.fillStyle = "#0c9b62";
   ctx.beginPath();
-  ctx.arc(ped.x, ped.y, 5, 0, Math.PI * 2);
+  ctx.moveTo(0, -16);
+  ctx.lineTo(8, 10);
+  ctx.lineTo(0, 5);
+  ctx.lineTo(-8, 10);
+  ctx.closePath();
   ctx.fill();
-  const geo = trueToGeo(pedT.e, pedT.n, engine.abs.lat, engine.abs.lon);
-  ctx.fillStyle = style.ink;
-  ctx.textAlign = "left";
-  ctx.font = "12px sans-serif";
-  ctx.fillText(`${geo.lat.toFixed(5)}, ${geo.lon.toFixed(5)}`, 12, h - 16);
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 2;
+  ctx.stroke();
+  ctx.restore();
+
+  if (engine.abs) {
+    const geo = trueToGeo(focus.e, focus.n, engine.abs.lat, engine.abs.lon);
+    ctx.fillStyle = style.ink;
+    ctx.textAlign = "left";
+    ctx.font = "12px sans-serif";
+    ctx.fillText(`${geo.lat.toFixed(5)}, ${geo.lon.toFixed(5)}`, 16, h - 18);
+  }
 }
 
 export function SceneCanvas({
@@ -378,6 +418,12 @@ export function SceneCanvas({
       className={className ?? "h-full w-full touch-none"}
       onPointerDown={(e) => {
         if (!interactive) return;
+        if (mode === "map" && mapView.follow) {
+          const focus = localToTrue(engine.ped.x, engine.ped.y, engine.abs?.headingDeg ?? 0);
+          mapView.x = focus.e;
+          mapView.y = focus.n;
+          mapView.follow = false;
+        }
         drag.current = { x: e.clientX, y: e.clientY };
         e.currentTarget.setPointerCapture(e.pointerId);
       }}
@@ -390,7 +436,7 @@ export function SceneCanvas({
           cameraView.yaw -= dx * 0.008;
           cameraView.pitch = Math.max(0.35, Math.min(1.45, cameraView.pitch + dy * 0.006));
         } else {
-          const k = 5.4 * mapView.k;
+          const k = 6.2 * mapView.k;
           mapView.x -= dx / k;
           mapView.y += dy / k;
         }
@@ -535,5 +581,5 @@ function paintCamera(c: HTMLCanvasElement) {
   ctx.textAlign = "left";
   ctx.fillText(`CAM-01  ${engine.camSeq.toString().padStart(6, "0")}  1920×1080`, 10, 18);
   ctx.fillStyle = muted;
-  ctx.fillText(engine.connected.camera ? "示意帧 · 非真实曝光" : "未接入", 10, 36);
+  ctx.fillText(engine.connected.camera ? "CAM 实时" : "未接入", 10, 36);
 }

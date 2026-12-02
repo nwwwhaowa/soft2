@@ -7,7 +7,7 @@ const FIELDS: { key: keyof Params; label: string; hint: string; step: string }[]
   { key: "radarOffsetMs", label: "雷达时间补偿 ms", hint: "相对系统时间", step: "1" },
   { key: "imuOffsetMs", label: "惯导时间补偿 ms", hint: "相对系统时间", step: "1" },
   { key: "poseOffsetMs", label: "基准时间补偿 ms", hint: "相对系统时间", step: "1" },
-  { key: "syncTolMs", label: "关联容许差 ms", hint: "交付配置，不是合同阈值", step: "1" },
+  { key: "syncTolMs", label: "关联容许差 ms", hint: "多源时间允许的偏差", step: "1" },
   { key: "mountYawDeg", label: "安装航向角 °", hint: "传感器相对载体", step: "0.5" },
   { key: "cameraHz", label: "相机频率 Hz", hint: "不代表各传感器必须同频", step: "1" },
 ];
@@ -27,7 +27,7 @@ export function SyncView() {
       <div>
         <h2 className="text-lg font-semibold">时间同步与在线参数</h2>
         <p className="max-w-2xl text-sm text-muted">
-          不同单位或不同时钟不能直接比较。合同没有规定统一采样频率或同步误差。界面同时刷新不能代替时间覆盖检查。
+          不同时钟不能直接相减。先看各路时间是否递增、有没有跳变，再看它们是否盖住同一段时间。
         </p>
       </div>
       <div className="grid gap-4 lg:grid-cols-2">

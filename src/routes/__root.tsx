@@ -13,10 +13,9 @@ export const Route = createRootRoute({
       { title: APP_NAME },
       {
         name: "description",
-        content:
-          "多传感器接入、运动与环境建模、轨迹显示、数据保存与位姿基准评估的操作示意台。",
+        content: "多传感器接入、运动与环境建模、轨迹显示、数据保存与位姿基准评估。",
       },
-      { name: "theme-color", content: "#101614" },
+      { name: "theme-color", content: "#e4ebe6" },
     ],
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },

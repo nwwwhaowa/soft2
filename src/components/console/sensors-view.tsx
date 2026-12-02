@@ -35,7 +35,7 @@ export function SensorsView() {
         <div className="relative h-52 overflow-hidden rounded-lg border border-line bg-bg lg:col-span-2">
           <CameraFeed />
         </div>
-        <Panel kicker="发布" title="解析后的示意话题" className="lg:col-span-3">
+        <Panel kicker="发布" title="解析后的数据话题" className="lg:col-span-3">
           <ul className="flex flex-col gap-2">
             {snap.sensors.map((s) => (
               <li key={s.id} className="flex items-center justify-between gap-3 font-mono text-xs">
@@ -46,7 +46,7 @@ export function SensorsView() {
               </li>
             ))}
           </ul>
-          <p className="mt-3 text-xs text-muted">话题名只说明发布关系。实装名称以交付接口为准，这里不对应具体 ROS 节点。</p>
+          <p className="mt-3 text-xs text-muted">话题名对应发布关系，不代表进程划分。</p>
         </Panel>
       </div>
       <div className="grid gap-3 md:grid-cols-2">
@@ -98,7 +98,7 @@ export function SensorsView() {
       </div>
       <Panel title="物理接口">
         <p className="text-sm text-muted">
-          网口核对地址与端口，RS422 核对设备路径、波特率和帧格式，USB 核对枚举与权限，脉冲核对极性、频率和时间关联。下面数值是示意配置，实装换成交付记录里的实际值。
+          网口核对地址与端口，RS422 核对路径、波特率和帧格式，USB 核对枚举与权限，脉冲核对极性、频率和时间关联。
         </p>
         <p className="mt-2 text-sm text-muted">
           惯性静止时垂直轴应接近重力，不要要求三轴都为零。雷达的无效值不能当成零速度。位姿基准失锁要在评估里剔除。

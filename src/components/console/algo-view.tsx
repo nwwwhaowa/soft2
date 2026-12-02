@@ -43,7 +43,7 @@ export function AlgoView() {
       </div>
       <Panel title="没有输出时的顺序">
         <p className="text-sm text-muted">
-          先看输入是否有效，再看时间、单位和坐标系，然后看初始化和参数。链路正确仍无输出时，应留下输入片段、版本、配置和日志。示意台把最近事件放在运行页，任务时间 {fmtClock(snap.streamT)}。
+          先看输入是否有效，再看时间、单位和坐标系，然后看初始化和参数。最近事件在任务页，流时间 {fmtClock(snap.streamT)}。
         </p>
       </Panel>
     </div>

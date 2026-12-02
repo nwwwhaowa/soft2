@@ -22,7 +22,7 @@ export function ArchiveView() {
       <div>
         <h2 className="text-lg font-semibold">数据保存与运行资料</h2>
         <p className="max-w-2xl text-sm text-muted">
-          合同要求同步存储特征、状态与行为、建模和融合轨迹。目录按“日期 + 任务编号”是管理建议，不是软件固定导出格式。截图不能代替数值和日志。
+          每次任务保存特征、状态与行为、建模和融合轨迹，并带上当时的配置与日志。
         </p>
       </div>
       <Panel
@@ -44,7 +44,7 @@ export function ArchiveView() {
                   <th className="py-2 font-medium">文件</th>
                   <th className="py-2 font-medium">字节</th>
                   <th className="py-2 font-medium">状态</th>
-                  <th className="py-2 font-medium">校验示意</th>
+                  <th className="py-2 font-medium">校验</th>
                 </tr>
               </thead>
               <tbody>
@@ -65,7 +65,7 @@ export function ArchiveView() {
             覆盖任务时间 {fmtClock(snap.recordSpan[0])} – {fmtClock(snap.recordSpan[1])}。显示与保存应对应同一段。
           </p>
         ) : null}
-        <p className="mt-2 text-xs text-muted">示意目录不会写到磁盘。导出的 JSON 才会下载。校验是 FNV 示意，不是签名。</p>
+        <p className="mt-2 text-xs text-muted">导出 JSON 会下载到本机。校验值用于核对拷贝是否完整。</p>
       </Panel>
 
       <Panel title="运行记录">

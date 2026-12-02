@@ -201,10 +201,10 @@ export function defaultParams(): Params {
 
 export function validateParams(p: Params): string | null {
   if (!Number.isFinite(p.cameraHz) || p.cameraHz < 1 || p.cameraHz > 30) {
-    return "相机频率应在 1–30 Hz。合同未规定统一采样率，此范围来自交付配置。";
+    return "相机频率应在 1–30 Hz。";
   }
   if (!Number.isFinite(p.syncTolMs) || p.syncTolMs < 5 || p.syncTolMs > 200) {
-    return "关联容许差应在 5–200 ms。这不是合同合格阈值。";
+    return "关联容许差应在 5–200 ms。";
   }
   const offsets = [p.camOffsetMs, p.radarOffsetMs, p.imuOffsetMs, p.poseOffsetMs];
   if (offsets.some((n) => !Number.isFinite(n) || n < -500 || n > 500)) {
@@ -327,6 +327,17 @@ function poseAt(t: number) {
   };
 }
 
+export function plannedRoute(step = 0.45) {
+  const pts: { x: number; y: number }[] = [];
+  for (let t = 0; t <= PATH.duration; t += step) {
+    const p = poseAt(t);
+    pts.push({ x: p.x, y: p.y });
+  }
+  const end = poseAt(PATH.duration);
+  pts.push({ x: end.x, y: end.y });
+  return pts;
+}
+
 export const BUILDINGS: { name: string; min: [number, number]; max: [number, number]; h: number }[] = [
   { name: "实验楼", min: [-8, 6], max: [-1.5, 20], h: 11 },
   { name: "门厅", min: [8, 32], max: [22, 38], h: 6 },
@@ -422,7 +433,7 @@ export const cameraView = {
   follow: true,
 };
 
-export const mapView = { x: 16, y: 14, k: 1 };
+export const mapView = { x: 16, y: 14, k: 1.65, follow: true };
 
 export function resetCamera() {
   cameraView.yaw = -0.62;
@@ -445,7 +456,8 @@ export function nudgeZoom(factor: number) {
 export function resetMapView() {
   mapView.x = 16;
   mapView.y = 14;
-  mapView.k = 1;
+  mapView.k = 1.65;
+  mapView.follow = true;
 }
 
 export function evaluate(samples: Sample[], align: boolean) {
@@ -489,7 +501,7 @@ export class Engine {
   recording = false;
   mode: "live" | "offline" = "live";
   rate = 1;
-  taskId = "PEM-DEMO-07";
+  taskId = "TASK-014";
   connected: Record<SensorId, boolean> = { camera: false, radar: false, imu: false, pose: false };
   modules: Record<ModuleId, boolean> = {
     feature: true,
@@ -852,7 +864,7 @@ export class Engine {
       started: new Date().toISOString(),
       ended: new Date().toISOString(),
       duration: Math.max(0, this.missionT - this.recordT0),
-      version: "示意 V1.0",
+      version: "V1.0",
       devices: SENSOR_IDS.filter((id) => this.connected[id])
         .map((id) => SENSOR_META[id].code)
         .join(", "),
@@ -898,7 +910,7 @@ export class Engine {
     Object.assign(this, new Engine());
     this.mode = "offline";
     this.rate = 1;
-    this.taskId = "PEM-SAMPLE-01";
+    this.taskId = "PACKET-01";
     for (const id of SENSOR_IDS) this.connected[id] = true;
     this.running = true;
     this.log("已加载离线样例包，实时设备输入已隔离");
@@ -1070,7 +1082,7 @@ export class Engine {
     if (id === "camera") {
       return [
         { label: "分辨率", value: "1920×1080" },
-        { label: "编码", value: "YUV422 示意" },
+        { label: "编码", value: "YUV422" },
         { label: "频率", value: `${this.params.cameraHz.toFixed(0)} Hz` },
         { label: "质量", value: quality },
       ];
